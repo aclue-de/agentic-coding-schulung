@@ -1,0 +1,8 @@
+# Zeilenenden plattformübergreifend auf LF normalisieren (Repo läuft auch in Linux-Devcontainern)
+* text=auto eol=lf
+
+# Binärdateien nicht anfassen
+*.png binary
+*.jpg binary
+*.pdf binary
+*.jar binary
