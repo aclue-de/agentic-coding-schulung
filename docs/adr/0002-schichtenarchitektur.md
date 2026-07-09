@@ -1,7 +1,7 @@
 ---
 status: accepted
 date: 2026-08-22
-decision-makers: [Team MarktKorb]
+decision-makers: [Team MarketBasket]
 consulted: [Architektur-Gilde]
 informed: [alle Teams]
 ---
@@ -10,8 +10,8 @@ informed: [alle Teams]
 
 ## Kontext und Problemstellung
 
-MarktKorb braucht eine einheitliche Architektur, bevor der Code entsteht — als Referenz für den
-sauberen `catalog-service` und als Kontrastfolie für die Legacy-Teile im `checkout-service`.
+MarketBasket braucht eine einheitliche Architektur, bevor der Code entsteht — als Referenz für den
+sauberen Produkt-/Katalog-Code und als Kontrastfolie für die Legacy-Teile (Preis-/Checkout-Code).
 Zwei Fragen: (1) Wie strukturieren wir das Backend (Schichten, Objekttypen, Wiederverwendung)?
 (2) Wie das Frontend?
 
@@ -30,12 +30,13 @@ Zwei Fragen: (1) Wie strukturieren wir das Backend (Schichten, Objekttypen, Wied
 
 ## Entscheidung
 
-**Backend — strikte Schichten** `Controller → Service → Repository` (Controller nie direkt zum
-Repository, per ArchUnit erzwungen), mit drei getrennten Objektwelten:
-- Controller: **Request/Reply** (Contract) · Service: **Model** + Business-Logik · Repository: **Entity**.
-- **Layer-first** organisiert (`controller/`, `service/`, `repository/`, `contract/`, `model/`, `entity/`, `mapper/`, `common/`).
-- Gemeinsame **Base Abstract Classes** in `common/` (`BaseEntity`, `BaseModel`, `AbstractController`, `AbstractService`, `BaseRepository`, `BaseMapper`, `BaseContractMapper`).
-- Mapping mit **MapStruct**; konkrete Mapper erweitern die generischen `Base…Mapper`-Interfaces.
+**Backend — strikte Schichten** `api → core → data` (Controller → Service → Repository).
+Abhängigkeiten zeigen **nur nach unten**, azyklisch und **ohne Durchgreifen** (`api` sieht `data` nie),
+per ArchUnit `layeredArchitecture` erzwungen. Drei getrennte Objektwelten:
+- `api`: **Request/Reply** (Contract) · `core`: **Model** + Business-Logik · `data`: **Entity**.
+- **Drei Layer-Ordner** in *einem* Modul: `api/` (`controller`, `contract`, `mapper`), `core/` (`service`, `model`, `mapper`), `data/` (`repository`, `entity`). Die Basis-Bausteine liegen je Layer.
+- **Program to interfaces:** der Controller hängt am `CrudService`-Interface (nur Models), nicht an der Implementierung (`ProductServiceImpl`) — so bleibt die Entity aus dem `api` heraus.
+- Mapping mit **MapStruct**: `Contract ↔ Model` im `api`, `Model ↔ Entity` im `core`; konkrete Mapper erweitern die generischen `Base…Mapper`-Interfaces.
 
 **Frontend — feature-based** (`features/<name>/{components,hooks,api,types}`) mit `shared/` für
 generische, kleinteilige Bausteine; **Server-State über TanStack Query**.
@@ -48,7 +49,7 @@ Details/Diagramme: [`docs/architecture.md`](../architecture.md).
 - Gut: MapStruct hält das Mapping deklarativ und zur Compile-Zeit geprüft.
 - Schlecht: layer-first verteilt ein Feature über mehrere Packages (weniger Kohäsion pro Feature).
 - Schlecht: generische Basisklassen + drei Objektwelten sind mehr Struktur „auf einmal" — bewusst in Kauf genommen, da Referenz-Charakter.
-- Der `checkout-service` verletzt diese Architektur an genau einer Stelle bewusst (`PriceCalculator`) — Übungsziel, kein Versehen.
+- Der Preis-/Checkout-Code (`PriceCalculator`) verletzt diese Architektur an genau einer Stelle bewusst — Übungsziel, kein Versehen.
 
 ## Pro/Contra der Optionen
 

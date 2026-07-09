@@ -1,0 +1,12 @@
+# PostgreSQL (profile "postgres") - first run: docker compose up -d postgres
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/marketbasket
+    username: marketbasket
+    password: marketbasket
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        format_sql: true

@@ -1,12 +1,12 @@
-# Architektur — MarktKorb
+# Architektur — MarketBasket
 
 Lebende Architektur-Referenz. Die *Entscheidung* mit Begründung steht in
 [ADR-0002](adr/0002-schichtenarchitektur.md); dieses Dokument beschreibt, *wie* es konkret aussieht.
 
 ## Überblick
 
-- Zwei Spring-Boot-Services (`catalog-service`, `checkout-service`) + React-Frontend.
-- Backend: **strikte Schichtenarchitektur**, **layer-first** organisiert.
+- Eine Spring-Boot-App (`backend/`) + React-Frontend.
+- Backend: **strikte Schichtenarchitektur**, in drei Layer-Ordner `api → core → data` gegliedert (ein Modul).
 - Frontend: **feature-based** mit `shared` für Wiederverwendbares.
 
 ---
@@ -16,12 +16,15 @@ Lebende Architektur-Referenz. Die *Entscheidung* mit Begründung steht in
 ### Schichtenregel
 
 ```
-Controller  ──►  Service  ──►  Repository
-   (nie Controller ──► Repository)
+api  ──►  core  ──►  data
+(kein Durchgreifen: api ──► data ist verboten)
 ```
 
-Der Controller kennt **nur** den Service, nie das Repository. Erzwungen per **ArchUnit**-Test
-(`controller` darf `repository` nicht referenzieren) — ein bewusstes Test-Element fürs Training.
+Die drei Layer-Ordner hängen **nur nach unten** voneinander ab — azyklisch und ohne Durchgreifen:
+`api` (Controller) kennt `core` (Services), `core` kennt `data` (Repositories); `api` sieht `data` **nie**.
+Möglich wird das durch **Interfaces** an der Grenze: der Controller hängt am `CrudService`-Interface
+(nur Models), nicht an der Implementierung (die die Entity kennt). Erzwungen per **ArchUnit**
+`layeredArchitecture`-Regel — ein bewusstes Test-Element fürs Training.
 
 ### Drei Objekt-Welten (nie vermischt)
 
@@ -31,9 +34,9 @@ Der Controller kennt **nur** den Service, nie das Repository. Erzwungen per **Ar
 | Service | **Model** | Domänenmodell + **Business-Logik** |
 | Repository | **Entity** | JPA-/DB-Mapping |
 
-**Mapping** (mit [MapStruct](https://mapstruct.org/), generiert zur Compile-Zeit):
-- Controller ↔ **Model→Reply** / **Request→Model** über `…ContractMapper`.
-- Service ↔ **Entity→Model** / **Model→Entity** über `…Mapper` (der Service hält den Mapper und bleibt fachlich Model-zentriert).
+**Mapping** (mit [MapStruct](https://mapstruct.org/), generiert zur Compile-Zeit) — jeder Mapper liegt dort, wo gemappt wird:
+- **Contract ↔ Model** über `…ContractMapper` — im `api`-Layer (bei den Controllern).
+- **Model ↔ Entity** über `…Mapper` — im `core`-Layer (bei den Services); der Service bleibt fachlich Model-zentriert.
 
 ```mermaid
 flowchart LR
@@ -47,42 +50,60 @@ flowchart LR
     C -->|Model→Reply| HTTP2[HTTP]
 ```
 
-### Base Abstract Classes (`common/`)
+### Basis-Bausteine (je Layer)
 
-| Basis | Art | Zweck |
-|---|---|---|
-| `BaseEntity` | `abstract @MappedSuperclass` | `id`, `createdAt`, `updatedAt` |
-| `BaseModel` | `abstract` | gemeinsame Model-Basis (`id`) |
-| `BaseRequest` / `BaseReply` | `abstract` | Contract-Basis |
-| `BaseMapper<E extends BaseEntity, M extends BaseModel>` | `interface` (MapStruct) | Entity ↔ Model |
-| `BaseContractMapper<M extends BaseModel, Q extends BaseRequest, S extends BaseReply>` | `interface` (MapStruct) | Model ↔ Contract |
-| `BaseRepository<E extends BaseEntity, ID>` | `interface @NoRepositoryBean` | `extends JpaRepository<E, ID>` |
-| `AbstractService<M extends BaseModel, E extends BaseEntity, ID>` | `abstract` | generisches CRUD auf Model-Ebene, kapselt Repository + `BaseMapper` |
-| `AbstractController<M, Q, S, ID>` | `abstract` | generische CRUD-Endpunkte, delegiert an Service, mappt via `BaseContractMapper` |
+Jede Basis liegt in **ihrem** Layer-Ordner, direkt neben den konkreten Klassen:
 
-Konkrete Mapper erweitern die Basis, MapStruct generiert die Implementierung:
+| Basis | Layer | Art | Zweck |
+|---|---|---|---|
+| `BaseEntity` | `data/entity/` | `abstract @MappedSuperclass` | `id`, `createdAt`, `updatedAt` |
+| `BaseRepository<E extends BaseEntity, ID>` | `data/repository/` | `interface @NoRepositoryBean` | `extends JpaRepository<E, ID>` |
+| `BaseModel` | `core/model/` | `interface` | gemeinsame Model-Basis (`id`) |
+| `BaseMapper<E extends BaseEntity, M extends BaseModel>` | `core/mapper/` | `interface` (MapStruct) | Entity ↔ Model |
+| `CrudService<M extends BaseModel, ID>` | `core/service/` | `interface` | Model-Grenze, an der `api` hängt (nur Models) |
+| `AbstractService<M extends BaseModel, E extends BaseEntity, ID>` | `core/service/` | `abstract`, `implements CrudService` | generisches CRUD, kapselt Repository + `BaseMapper` |
+| `BaseRequest` / `BaseReply` | `api/contract/` | `interface` | Contract-Basis |
+| `BaseContractMapper<M, Q, S>` | `api/mapper/` | `interface` (MapStruct) | Model ↔ Contract |
+| `AbstractController<M, Q, S, ID>` | `api/controller/` | `abstract` | generische CRUD-Endpunkte, hängt am `CrudService`, mappt via `BaseContractMapper` |
+
+Services trennen **Interface** (`ProductService`) und **Implementierung** (`ProductServiceImpl`),
+damit `api` nur das Interface sieht (und nie die Entity):
 ```java
+public interface ProductService extends CrudService<Product, Long> {}
+
+@Service
+public class ProductServiceImpl
+        extends AbstractService<Product, ProductEntity, Long> implements ProductService { /* … */ }
+
 @Mapper(componentModel = "spring")
 public interface ProductMapper extends BaseMapper<ProductEntity, Product> {}
 ```
 
-### Package-Struktur (layer-first, je Service)
+### Package-Struktur (drei Layer-Ordner)
+
+Ein Spring-Boot-Modul, drei Layer-Ordner `api/core/data`. Die Main-Klasse liegt im Wurzel-Package
+(über allen Layern), damit Component-/Entity-Scan automatisch greifen:
 
 ```
-de.rewe.marktkorb.catalog
-├── common/       BaseEntity · BaseModel · BaseRequest/Reply · Abstract* · Base*Mapper · BaseRepository
-├── controller/   ProductController · OfferController        (→ service)
-├── service/      ProductService · OfferService              (→ repository, hält Mapper)
-├── repository/   ProductRepository · OfferRepository        (extends BaseRepository)
-├── contract/     ProductRequest · ProductReply · Offer…      (Controller-Ebene)
-├── model/        Product · Offer                             (Service-Ebene)
-├── entity/       ProductEntity · OfferEntity                 (Repository-Ebene)
-└── mapper/       ProductMapper · ProductContractMapper · …   (MapStruct)
+de.rewe.marketbasket
+├── MarketBasketApplication                                   (Bootstrap, Wurzel-Package)
+├── api/                                                       Präsentation — hängt nur an core
+│   ├── controller/  AbstractController · ProductController
+│   ├── contract/    BaseRequest · BaseReply · ProductRequest · ProductReply
+│   └── mapper/      BaseContractMapper · ProductContractMapper          (Contract ↔ Model)
+├── core/                                                      Business — hängt nur an data
+│   ├── service/     CrudService · ProductService · AbstractService · ProductServiceImpl
+│   ├── model/       BaseModel · Product
+│   └── mapper/      BaseMapper · ProductMapper                          (Model ↔ Entity)
+└── data/                                                      Persistenz — hängt an nichts
+    ├── repository/  BaseRepository · ProductRepository
+    ├── entity/      BaseEntity · ProductEntity
+    └── LocalSeed                                              (Demo-Daten, Profil !postgres)
 ```
 
-`checkout-service` folgt derselben Struktur — enthält aber bewusst eine **Legacy-Insel**:
-`PriceCalculator` verletzt die Schichtung (fette Klasse, Business-Logik + Datenzugriff vermischt,
-ohne Tests). Das ist das Ziel der Refactoring-/TDD-Übungen (Issues #2, #3).
+Die **Legacy-Insel** lebt in denselben Layern: `PriceCalculator` (Preis-/Checkout-Code) verletzt
+bewusst die Schichtung (fette Klasse, Business-Logik + Datenzugriff vermischt, ohne Tests). Das ist
+das Ziel der Refactoring-/TDD-Übungen (Issues #2, #3).
 
 ---
 
