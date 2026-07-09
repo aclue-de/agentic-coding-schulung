@@ -1,7 +1,7 @@
 ---
 status: accepted
 date: 2026-08-20
-decision-makers: [Team MarktKorb]
+decision-makers: [Team MarketBasket]
 consulted: [Architektur-Gilde]
 informed: [alle Teams]
 ---
@@ -10,7 +10,7 @@ informed: [alle Teams]
 
 ## Kontext und Problemstellung
 
-MarktKorb braucht einen Backend-Stack für zwei Services (Katalog, Checkout). Der Stack soll
+MarketBasket braucht einen Backend-Stack für **ein** Backend (Domäne: Katalog + Checkout in einer App). Der Stack soll
 zum bestehenden Team-Know-how passen, gut mit dem GCP-/Kubernetes-Umfeld harmonieren und für
 Neueinsteiger schnell produktiv sein. Diese Entscheidung ist bewusst als **Beispiel-ADR** früh
 dokumentiert, damit spätere Entscheidungen (z. B. ADR-0002) demselben Muster folgen.
@@ -24,7 +24,7 @@ dokumentiert, damit spätere Entscheidungen (z. B. ADR-0002) demselben Muster fo
 
 ## Betrachtete Optionen
 
-1. **Java 21 + Spring Boot 3.3 + Gradle** (Multi-Modul).
+1. **Java 21 + Spring Boot 3.3 + Gradle** (Single-Project).
 2. Kotlin + Spring Boot + Gradle.
 3. Node.js/NestJS + TypeScript.
 
@@ -36,7 +36,7 @@ am direktesten trägt und im GCP-/Kubernetes-Umfeld die geringste Betriebsreibun
 ## Konsequenzen
 
 - Gut: größter Erfahrungsschatz im Team; riesiges Ökosystem; stabile LTS-Basis (Java 21).
-- Gut: Gradle-Multi-Modul hält Katalog und Checkout in einem Build, ohne sie zu koppeln.
+- Gut: ein Gradle-Single-Project — einfacher Aufbau; Katalog und Checkout leben als Packages in einer App.
 - Schlecht: mehr Boilerplate als Kotlin — bewusst in Kauf genommen (Konsistenz > Kürze).
 - Konvention: Geldbeträge immer `BigDecimal`; Wertobjekte als `record` (siehe `AGENTS.md`).
 

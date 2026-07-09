@@ -1,6 +1,6 @@
 # Architecture Decision Records (ADR)
 
-Dieser Ordner hält die Architektur-Entscheidungen von MarktKorb als [MADR](https://adr.github.io/madr/)
+Dieser Ordner hält die Architektur-Entscheidungen von MarketBasket als [MADR](https://adr.github.io/madr/)
 (**M**arkdown **A**rchitectural **D**ecision **R**ecords, v4) fest. Ein **ADR** ist das *Artefakt*
 (eine Entscheidung samt Kontext & Konsequenzen). Der **RFC** ist der *Prozess*, sie im Team zu beschließen.
 
@@ -23,5 +23,3 @@ Dieser Ordner hält die Architektur-Entscheidungen von MarktKorb als [MADR](http
 
 Der ADR-PR ändert **nur** `docs/adr/` — kein Anwendungscode. So bleibt die Entscheidung von der
 Umsetzung getrennt. Lebenszyklus der Status: `proposed → accepted → superseded/deprecated` (oder `rejected`).
-
-> Hintergrund und ein komplett durchgespieltes Beispiel (ADR-0003, Slot-Reservierung): [`../../../uebungsprojekt/04-adr-und-rfc.md`](../../../uebungsprojekt/04-adr-und-rfc.md).

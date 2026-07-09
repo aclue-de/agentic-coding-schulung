@@ -1,0 +1,32 @@
+# MarketBasket — lokale Infrastruktur.
+# PostgreSQL läuft sofort. Die Service-Blöcke sind vorbereitet und starten,
+# sobald der Anwendungscode + Dockerfiles gebaut sind (siehe Bau-Checkliste).
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: marketbasket
+      POSTGRES_PASSWORD: marketbasket
+      POSTGRES_DB: marketbasket
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Seed-SQL wird beim Code-Bau ergänzt (genug Produkte/Offers für die N+1-Übung):
+      - ./backend/src/main/resources/db/seed:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U marketbasket"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # --- Aktiv nach dem Code-Bau (Dockerfile fürs Backend) ---
+  # backend:
+  #   build: ./backend
+  #   depends_on: { postgres: { condition: service_healthy } }
+  #   environment:
+  #     SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/marketbasket
+  #   ports: ["8081:8081"]
+
+volumes:
+  pgdata:
