@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { fetchProducts } from '../api/catalogApi'
 
-// Ein Query-Hook je Datenquelle — Caching/Loading/Error kommen von TanStack Query.
+// One query hook per data source — caching/loading/error come from TanStack Query.
 export function useProducts(withOffers = false) {
   return useQuery({
     queryKey: ['products', { withOffers }],

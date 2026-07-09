@@ -1,6 +1,6 @@
 import type { ButtonHTMLAttributes } from 'react'
 
-// Generischer, wiederverwendbarer Button ohne Fachbezug.
+// Generic, reusable button with no domain logic.
 export function Button({ children, ...props }: ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
     <button className="btn" {...props}>

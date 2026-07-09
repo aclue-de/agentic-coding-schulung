@@ -1,4 +1,4 @@
-// Issue #1: Abholfenster wählen & reservieren (SlotPicker) — folgt im Training.
+// Issue #1: Pick & reserve a pickup slot (SlotPicker) — coming up in the training.
 export function CheckoutPage() {
   return (
     <main>

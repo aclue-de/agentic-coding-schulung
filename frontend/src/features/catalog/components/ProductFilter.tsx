@@ -3,7 +3,7 @@ interface Props {
   onBioOnlyChange: (value: boolean) => void
 }
 
-// Issue #10: Analog zu "Nur Bio" fehlt ein "Nur Vegan"-Filter (bewusst offen gelassen).
+// Issue #10: Like "Nur Bio", a "Nur Vegan" filter is missing (intentionally left open).
 export function ProductFilter({ bioOnly, onBioOnlyChange }: Props) {
   return (
     <div className="product-filter">

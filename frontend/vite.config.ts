@@ -2,7 +2,7 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import path from 'node:path'
 
-// Dev-Proxy: /api → catalog-service (Port 8081). Weitere Services später ergänzen.
+// Dev proxy: /api → backend (Spring Boot, port 8081).
 export default defineConfig({
   plugins: [react()],
   resolve: {

@@ -1,4 +1,4 @@
-// Schlanker Fetch-Wrapper. Basis-URL geht über den Vite-Dev-Proxy an die Services.
+// Thin fetch wrapper. Base URL goes through the Vite dev proxy to the services.
 const BASE_URL = '/api'
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {

@@ -1,4 +1,4 @@
-// Spiegeln die Reply-Contracts des catalog-service (eine Quelle der Wahrheit an der API-Grenze).
+// Mirror the backend's reply contracts (single source of truth at the API boundary).
 export interface Offer {
   id: number
   description: string
@@ -8,8 +8,8 @@ export interface Offer {
 export interface Product {
   id: number
   name: string
-  priceCents: number // Geld als Minor-Units (int) — nie Float im Frontend
+  priceCents: number // money as minor units (int) — never float in the frontend
   category: string
-  tags: string[] // z. B. 'bio', 'vegan'
-  offers: Offer[]
+  tags: string[] // e.g. 'bio', 'vegan'
+  offers?: Offer[] // optional — the offer feature comes later (backend doesn't return it yet)
 }

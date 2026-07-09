@@ -3,7 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { CatalogPage } from '@/features/catalog/components/CatalogPage'
 import { CheckoutPage } from '@/features/checkout/components/CheckoutPage'
 
-// Zentraler QueryClient (TanStack Query) für den gesamten Server-State.
+// Central QueryClient (TanStack Query) for all server state.
 const queryClient = new QueryClient()
 
 export function App() {
