@@ -1,0 +1,118 @@
+openapi: 3.0.3
+info:
+  title: MarketBasket API
+  version: 0.0.1
+  description: >
+    Click-&-Collect-Katalog. API-first: neue Endpunkte zuerst hier eintragen, dann
+    implementieren. Diese Baseline beschreibt die aktuellen Product-Endpunkte.
+servers:
+  - url: /api
+    description: Context-Path des Backends (lokal Port 8081)
+paths:
+  /products:
+    get:
+      summary: Alle Produkte
+      operationId: findAllProducts
+      responses:
+        '200':
+          description: Liste aller Produkte
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProductReply'
+    post:
+      summary: Produkt anlegen
+      operationId: createProduct
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductRequest'
+      responses:
+        '201':
+          description: Angelegtes Produkt
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductReply'
+  /products/{id}:
+    get:
+      summary: Produkt per ID
+      operationId: findProductById
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Das Produkt
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductReply'
+        '404':
+          description: Kein Produkt mit dieser ID
+    delete:
+      summary: Produkt löschen
+      operationId: deleteProduct
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '204':
+          description: Gelöscht (kein Inhalt)
+components:
+  schemas:
+    ProductRequest:
+      type: object
+      required: [name, priceCents, category]
+      properties:
+        name:
+          type: string
+          example: Bio-Vollkornbrot
+        priceCents:
+          type: integer
+          format: int64
+          description: Preis in Cent (Minor Units), nie Float.
+          example: 249
+        category:
+          type: string
+          example: Backwaren
+        tags:
+          type: array
+          items:
+            type: string
+          example: [bio]
+    ProductReply:
+      type: object
+      required: [id, name, priceCents, category]
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 1
+        name:
+          type: string
+          example: Bio-Vollkornbrot
+        priceCents:
+          type: integer
+          format: int64
+          example: 249
+        category:
+          type: string
+          example: Backwaren
+        tags:
+          type: array
+          items:
+            type: string
+          example: [bio]

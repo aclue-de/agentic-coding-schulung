@@ -7,7 +7,7 @@ import com.tngtech.archunit.lang.ArchRule;
 import com.tngtech.archunit.library.Architectures;
 
 /**
- * Enforces the layered architecture from ADR-0003: api → core → data. Dependencies only point
+ * Enforces the layered architecture from ADR-0002: api → core → data. Dependencies only point
  * downward (no cycles) and the api layer never "reaches through" to the data layer.
  */
 @AnalyzeClasses(packages = "de.rewe.marketbasket", importOptions = ImportOption.DoNotIncludeTests.class)

@@ -1,5 +1,6 @@
-// Thin fetch wrapper. Base URL goes through the Vite dev proxy to the services.
-const BASE_URL = '/api'
+// Thin fetch wrapper. Base URL goes through the Vite dev proxy to the backend.
+// Overridable via VITE_API_BASE_URL (see frontend/.env.example); defaults to the dev-proxy path.
+const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? '/api'
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${BASE_URL}${path}`, init)

@@ -1,12 +1,13 @@
 # PostgreSQL (profile "postgres") - first run: docker compose up -d postgres
+# Every value is env-overridable; the defaults match docker-compose.yml.
 spring:
   datasource:
-    url: jdbc:postgresql://localhost:5432/marketbasket
-    username: marketbasket
-    password: marketbasket
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/marketbasket}
+    username: ${SPRING_DATASOURCE_USERNAME:marketbasket}
+    password: ${SPRING_DATASOURCE_PASSWORD:marketbasket}
   jpa:
     hibernate:
-      ddl-auto: update
+      ddl-auto: ${SPRING_JPA_HIBERNATE_DDL_AUTO:update}
     properties:
       hibernate:
         format_sql: true

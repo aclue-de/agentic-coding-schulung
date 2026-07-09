@@ -39,6 +39,8 @@ cd backend
 
 Fertig, sobald im Log **`Started MarketBasketApplication`** steht. Schnelltest: <http://localhost:8081/api/products> liefert JSON mit Produkten.
 
+> **Konfiguration:** Alle Werte sind per Env-Variable überschreibbar (Defaults = lokaler H2-Lauf) — Backend-Variablen siehe [AGENTS.md](AGENTS.md), Frontend siehe [frontend/.env.example](frontend/.env.example).
+
 <details>
 <summary>Variante: mit PostgreSQL statt H2</summary>
 
