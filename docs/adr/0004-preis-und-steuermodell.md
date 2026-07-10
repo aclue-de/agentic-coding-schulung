@@ -40,7 +40,7 @@ herausgerechnet, pro Satz gruppiert**.
 Im RFC beschlossene Stellschrauben:
 - Rundung **pro Steuergruppe** (HALF_UP), nicht pro Zeile.
 - Der gespeicherte Angebotsrabatt (`OfferEntity`) bleibt vorerst **nicht preiswirksam** — separat als Issue #13 zu klären (Finding F2).
-- Seed-Zuordnung (bewusste **Vereinfachung**): Getränke 19 %, übrige Lebensmittel 7 %. Die reale Zuordnung ist fachlich feiner und eine eigene Datenpflege-Aufgabe.
+- Der Satz wird **je Produkt bei der Anlage explizit gesetzt** (Property, **keine** Ableitung aus der Kategorie): nach deutschem Recht Lebensmittel i. d. R. 7 %, Getränke sowie **Luxus-Lebensmittel** (z. B. Kaviar) 19 %. Das zeigt zugleich, dass die Kategorie den Satz **nicht** bestimmt.
 
 ## Konsequenzen
 
