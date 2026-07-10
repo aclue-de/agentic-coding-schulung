@@ -298,6 +298,26 @@ body {
   color: var(--color-muted);
 }
 
+/* "darin enthalten" — contained VAT per rate */
+.cart-summary__vat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  font-size: 0.85rem;
+  color: var(--color-muted);
+}
+
+.cart-summary__vat-label {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.cart-summary__vat-row {
+  display: flex;
+  justify-content: space-between;
+}
+
 .cart-summary__actions {
   display: flex;
   gap: 0.75rem;

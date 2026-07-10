@@ -34,6 +34,18 @@ export function CartSummary({ quote, onClear, onProceed }: Props) {
           </div>
         </div>
 
+        {quote && quote.vatGroups.length > 0 && (
+          <div className="cart-summary__vat">
+            <span className="cart-summary__vat-label">darin enthalten</span>
+            {quote.vatGroups.map((group) => (
+              <div key={group.ratePercent} className="cart-summary__vat-row">
+                <span>{group.ratePercent} % MwSt</span>
+                <span>{euro(group.vatCents)}</span>
+              </div>
+            ))}
+          </div>
+        )}
+
         <p className="cart-summary__hint">
           Mengenrabatt je Artikel: ab 3 Stück 5 %, ab 6 Stück 10 %, ab 12 Stück 15 %.
         </p>
