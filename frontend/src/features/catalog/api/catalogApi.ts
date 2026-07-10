@@ -1,12 +1,29 @@
 import { apiClient } from '@/shared/api/apiClient'
 import type { Product } from '../types/product'
 
-interface ProductPage {
+export interface ProductPage {
   content: Product[]
+  page: number
+  size: number
+  totalElements: number
+  totalPages: number
 }
 
-// Keep-alive: the catalog endpoint is now paged. Fetch a large first page and unwrap `content` so the
-// existing catalog keeps rendering; the full filter/sort/URL query follows in Kat-3.
-export function fetchProducts(): Promise<Product[]> {
-  return apiClient.get<ProductPage>('/products?size=200').then((page) => page.content)
+/** The catalog view state — mirrored 1:1 into the URL query so it is shareable/bookmarkable (ADR-0005). */
+export interface CatalogQuery {
+  tags: string[]
+  q: string
+  sort: string // "<field>,<dir>" — field ∈ {name, price}
+  page: number
+  size: number
+}
+
+export function fetchCatalog(query: CatalogQuery): Promise<ProductPage> {
+  const params = new URLSearchParams()
+  query.tags.forEach((tag) => params.append('tags', tag))
+  if (query.q) params.set('q', query.q)
+  params.set('sort', query.sort)
+  params.set('page', String(query.page))
+  params.set('size', String(query.size))
+  return apiClient.get<ProductPage>(`/products?${params.toString()}`)
 }

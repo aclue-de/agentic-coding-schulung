@@ -169,6 +169,51 @@ body {
   margin-top: 1rem;
 }
 
+/* Catalog filter bar */
+.product-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.product-filter__search {
+  min-width: 14rem;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+}
+
+.product-filter__sort {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-left: auto;
+  font-size: 0.9rem;
+  color: var(--color-muted);
+}
+
+.product-filter__sort select {
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+}
+
+/* Pager */
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.pager__status {
+  font-size: 0.9rem;
+  color: var(--color-muted);
+}
+
 /* Add-to-cart button on product cards */
 .product-card__add {
   margin-top: 0.75rem;
