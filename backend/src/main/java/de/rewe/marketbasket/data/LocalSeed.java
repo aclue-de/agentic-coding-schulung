@@ -50,10 +50,10 @@ public class LocalSeed {
             catalogue.add(product("Bio-Zitronen (Netz)", 199, "Obst", "bio", "vegan"));
 
             // Gemüse
-            catalogue.add(product("Karotten (1 kg)", 129, "Gemuese", "vegan"));
-            catalogue.add(product("Bio-Tomaten", 279, "Gemuese", "bio", "vegan"));
-            catalogue.add(product("Kartoffeln 2,5 kg", 199, "Gemuese", "vegan"));
-            catalogue.add(product("Zwiebeln (1 kg)", 99, "Gemuese", "vegan"));
+            catalogue.add(product("Karotten (1 kg)", 129, "Gemüse", "vegan"));
+            catalogue.add(product("Bio-Tomaten", 279, "Gemüse", "bio", "vegan"));
+            catalogue.add(product("Kartoffeln 2,5 kg", 199, "Gemüse", "vegan"));
+            catalogue.add(product("Zwiebeln (1 kg)", 99, "Gemüse", "vegan"));
 
             // Käse
             catalogue.add(product("Gouda jung", 219, "Käse"));
