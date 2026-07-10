@@ -5,7 +5,6 @@ import de.rewe.marketbasket.api.contract.BaseRequest;
 import de.rewe.marketbasket.api.mapper.BaseContractMapper;
 import de.rewe.marketbasket.core.model.BaseModel;
 import de.rewe.marketbasket.core.service.CrudService;
-import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -27,11 +26,6 @@ public abstract class AbstractController<M extends BaseModel, Q extends BaseRequ
     protected AbstractController(CrudService<M, ID> service, BaseContractMapper<M, Q, S> contractMapper) {
         this.service = service;
         this.contractMapper = contractMapper;
-    }
-
-    @GetMapping
-    public List<S> findAll() {
-        return contractMapper.toReply(service.findAll());
     }
 
     @GetMapping("/{id}")

@@ -11,17 +11,62 @@ servers:
 paths:
   /products:
     get:
-      summary: Alle Produkte
-      operationId: findAllProducts
+      summary: Katalog abfragen (Filter, Sortierung, Pagination)
+      operationId: queryProducts
+      parameters:
+        - name: category
+          in: query
+          required: false
+          schema: { type: string }
+        - name: tags
+          in: query
+          required: false
+          description: Mehrfach angeben; Produkt muss ALLE Tags haben (UND).
+          schema: { type: array, items: { type: string } }
+        - name: minPrice
+          in: query
+          required: false
+          schema: { type: integer, format: int64 }
+        - name: maxPrice
+          in: query
+          required: false
+          schema: { type: integer, format: int64 }
+        - name: vatRatePercent
+          in: query
+          required: false
+          schema: { type: integer }
+        - name: onOffer
+          in: query
+          required: false
+          schema: { type: boolean }
+        - name: q
+          in: query
+          required: false
+          description: Freitextsuche im Namen (parametrisiert).
+          schema: { type: string }
+        - name: page
+          in: query
+          required: false
+          schema: { type: integer, default: 0 }
+        - name: size
+          in: query
+          required: false
+          description: Seitengröße; über 100 wird auf 100 begrenzt.
+          schema: { type: integer, default: 20 }
+        - name: sort
+          in: query
+          required: false
+          description: "feld,richtung — feld ∈ {name, price}, richtung ∈ {asc, desc}."
+          schema: { type: string, default: "name,asc" }
       responses:
         '200':
-          description: Liste aller Produkte
+          description: Eine Seite des Katalogs
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/ProductReply'
+                $ref: '#/components/schemas/ProductPageReply'
+        '400':
+          description: Ungültiger Parameter (z. B. unbekanntes Sortierfeld)
     post:
       summary: Produkt anlegen
       operationId: createProduct
@@ -177,6 +222,18 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/OfferReply'
+    ProductPageReply:
+      type: object
+      required: [content, page, size, totalElements, totalPages]
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductReply'
+        page: { type: integer, example: 0 }
+        size: { type: integer, example: 20 }
+        totalElements: { type: integer, format: int64, example: 143 }
+        totalPages: { type: integer, example: 8 }
     OfferReply:
       type: object
       required: [id, description, discountPercent]

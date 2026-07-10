@@ -5,6 +5,6 @@ import { fetchProducts } from '../api/catalogApi'
 export function useProducts(withOffers = false) {
   return useQuery({
     queryKey: ['products', { withOffers }],
-    queryFn: () => fetchProducts(withOffers),
+    queryFn: () => fetchProducts(),
   })
 }
