@@ -11,5 +11,5 @@ export interface Product {
   priceCents: number // money as minor units (int) — never float in the frontend
   category: string
   tags: string[] // e.g. 'bio', 'vegan'
-  offers?: Offer[] // optional — the offer feature comes later (backend doesn't return it yet)
+  offers?: Offer[] // optional; present when the product has active offers
 }

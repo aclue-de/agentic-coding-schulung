@@ -1,10 +1,12 @@
 package de.rewe.marketbasket.data.entity;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import java.util.ArrayList;
 import java.util.List;
@@ -21,6 +23,9 @@ public class ProductEntity extends BaseEntity {
     @CollectionTable(name = "product_tag", joinColumns = @JoinColumn(name = "product_id"))
     @Column(name = "tag")
     private List<String> tags = new ArrayList<>();
+
+    @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<OfferEntity> offers = new ArrayList<>();
 
     public String getName() {
         return name;
@@ -52,5 +57,13 @@ public class ProductEntity extends BaseEntity {
 
     public void setTags(List<String> tags) {
         this.tags = tags;
+    }
+
+    public List<OfferEntity> getOffers() {
+        return offers;
+    }
+
+    public void setOffers(List<OfferEntity> offers) {
+        this.offers = offers;
     }
 }

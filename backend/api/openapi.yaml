@@ -116,3 +116,21 @@ components:
           items:
             type: string
           example: [bio]
+        offers:
+          type: array
+          items:
+            $ref: '#/components/schemas/OfferReply'
+    OfferReply:
+      type: object
+      required: [id, description, discountPercent]
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 10
+        description:
+          type: string
+          example: Wochenangebot
+        discountPercent:
+          type: integer
+          example: 20

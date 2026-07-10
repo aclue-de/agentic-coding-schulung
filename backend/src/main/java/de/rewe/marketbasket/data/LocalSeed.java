@@ -1,7 +1,7 @@
 package de.rewe.marketbasket.data;
 
+import de.rewe.marketbasket.data.entity.OfferEntity;
 import de.rewe.marketbasket.data.entity.ProductEntity;
-import de.rewe.marketbasket.data.repository.ProductRepository;
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.boot.CommandLineRunner;
@@ -10,8 +10,9 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
 
 /**
- * On local startup (default profile, i.e. not "postgres"), inserts a few sample products so the
- * end-to-end slice Frontend → Backend → DB is visible right away. Inactive in real operation (Postgres).
+ * On local startup (default profile, i.e. not "postgres"), inserts a demo catalogue — products with
+ * tags and a few offers — so the end-to-end slice Frontend → Backend → DB is visible right away.
+ * Inactive in real operation (Postgres).
  */
 @Configuration
 @Profile("!postgres")
@@ -23,23 +24,71 @@ public class LocalSeed {
             if (repository.count() > 0) {
                 return;
             }
-            repository.saveAll(List.of(
-                    product("Bio-Vollkornbrot", 249, "Backwaren", List.of("bio")),
-                    product("Hafermilch", 149, "Getraenke", List.of("bio", "vegan")),
-                    product("Bananen (1 kg)", 189, "Obst", List.of("vegan")),
-                    product("Gouda jung", 219, "Kaese", List.of()),
-                    product("Tofu natur", 199, "Kuehlregal", List.of("bio", "vegan")),
-                    product("Mineralwasser 6x1L", 399, "Getraenke", List.of())
-            ));
+            List<ProductEntity> catalogue = new ArrayList<>();
+
+            // Backwaren
+            catalogue.add(product("Bio-Vollkornbrot", 249, "Backwaren", "bio"));
+            catalogue.add(product("Baguette", 129, "Backwaren"));
+            catalogue.add(product("Butter-Croissant", 89, "Backwaren"));
+            catalogue.add(product("Roggenbrötchen", 39, "Backwaren"));
+
+            // Getränke
+            catalogue.add(product("Hafermilch", 149, "Getraenke", "bio", "vegan"));
+            catalogue.add(product("Mineralwasser 6x1L", 399, "Getraenke"));
+            catalogue.add(product("Bio-Apfelsaft 1L", 219, "Getraenke", "bio", "vegan"));
+            catalogue.add(offer(product("Cola 6x0,33L", 349, "Getraenke"), "Wochenangebot", 15));
+
+            // Obst
+            catalogue.add(product("Bananen (1 kg)", 189, "Obst", "vegan"));
+            catalogue.add(product("Äpfel (1 kg)", 249, "Obst", "bio", "vegan"));
+            catalogue.add(offer(product("Erdbeeren 500g", 299, "Obst", "vegan"), "Nur diese Woche", 20));
+            catalogue.add(product("Bio-Zitronen (Netz)", 199, "Obst", "bio", "vegan"));
+
+            // Gemüse
+            catalogue.add(product("Karotten (1 kg)", 129, "Gemuese", "vegan"));
+            catalogue.add(product("Bio-Tomaten", 279, "Gemuese", "bio", "vegan"));
+            catalogue.add(product("Kartoffeln 2,5 kg", 199, "Gemuese", "vegan"));
+            catalogue.add(product("Zwiebeln (1 kg)", 99, "Gemuese", "vegan"));
+
+            // Käse
+            catalogue.add(product("Gouda jung", 219, "Kaese"));
+            catalogue.add(offer(product("Bergkäse", 379, "Kaese"), "Reife-Aktion", 10));
+            catalogue.add(product("Mozzarella", 149, "Kaese"));
+
+            // Kühlregal
+            catalogue.add(product("Tofu natur", 199, "Kuehlregal", "bio", "vegan"));
+            catalogue.add(offer(product("Vegane Bratwurst", 279, "Kuehlregal", "vegan"), "Grill-Deal", 25));
+            catalogue.add(product("Bio-Joghurt", 89, "Kuehlregal", "bio"));
+            catalogue.add(product("Butter", 239, "Kuehlregal"));
+
+            // Süßwaren
+            catalogue.add(product("Zartbitterschokolade", 199, "Suesswaren", "vegan"));
+            catalogue.add(product("Fruchtgummi", 129, "Suesswaren"));
+
+            // Tiefkühl
+            catalogue.add(product("Bio-Gemüsemischung TK", 199, "Tiefkuehl", "bio", "vegan"));
+            catalogue.add(offer(product("Vegane Pizza", 349, "Tiefkuehl", "vegan"), "2 kaufen, 1 sparen", 30));
+
+            repository.saveAll(catalogue);
         };
     }
 
-    private static ProductEntity product(String name, long priceCents, String category, List<String> tags) {
+    private static ProductEntity product(String name, long priceCents, String category, String... tags) {
         ProductEntity p = new ProductEntity();
         p.setName(name);
         p.setPriceCents(priceCents);
         p.setCategory(category);
-        p.setTags(new ArrayList<>(tags));
+        p.setTags(new ArrayList<>(List.of(tags)));
         return p;
+    }
+
+    /** Attaches an offer to the product (sets the back-reference) and returns the product. */
+    private static ProductEntity offer(ProductEntity product, String description, int discountPercent) {
+        OfferEntity o = new OfferEntity();
+        o.setDescription(description);
+        o.setDiscountPercent(discountPercent);
+        o.setProduct(product);
+        product.getOffers().add(o);
+        return product;
     }
 }
