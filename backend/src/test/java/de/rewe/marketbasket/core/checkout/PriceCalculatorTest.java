@@ -1,0 +1,70 @@
+package de.rewe.marketbasket.core.checkout;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import de.rewe.marketbasket.data.entity.CartEntity;
+import de.rewe.marketbasket.data.entity.CartLineEntity;
+import de.rewe.marketbasket.data.entity.ProductEntity;
+import org.junit.jupiter.api.Test;
+
+/** Characterizes the staggered discount + per-line commercial rounding of the legacy PriceCalculator. */
+class PriceCalculatorTest {
+
+    private final PriceCalculator calculator = new PriceCalculator();
+
+    @Test
+    void empty_cart_totals_zero() {
+        assertThat(calculator.calculateTotalCents(new CartEntity())).isZero();
+    }
+
+    @Test
+    void no_discount_below_three_units() {
+        assertThat(calculator.calculateTotalCents(cartWith(product(199), 2))).isEqualTo(398);
+    }
+
+    @Test
+    void five_percent_from_three_units_rounded_half_up_per_line() {
+        // 890 * 3 = 2670 gross, 5% = 133.5 -> HALF_UP 134 -> 2536
+        assertThat(calculator.calculateTotalCents(cartWith(product(890), 3))).isEqualTo(2536);
+    }
+
+    @Test
+    void ten_percent_from_six_units() {
+        assertThat(calculator.calculateTotalCents(cartWith(product(100), 6))).isEqualTo(540);
+    }
+
+    @Test
+    void fifteen_percent_from_twelve_units() {
+        assertThat(calculator.calculateTotalCents(cartWith(product(100), 12))).isEqualTo(1020);
+    }
+
+    @Test
+    void rounds_each_line_independently_without_drift() {
+        // three lines of (890, qty 3): each 2536 -> 7608, no cumulative rounding drift
+        CartEntity cart = new CartEntity();
+        for (int i = 0; i < 3; i++) {
+            addLine(cart, product(890), 3);
+        }
+        assertThat(calculator.calculateTotalCents(cart)).isEqualTo(7608);
+    }
+
+    private static ProductEntity product(long priceCents) {
+        ProductEntity p = new ProductEntity();
+        p.setPriceCents(priceCents);
+        return p;
+    }
+
+    private static CartEntity cartWith(ProductEntity product, int quantity) {
+        CartEntity cart = new CartEntity();
+        addLine(cart, product, quantity);
+        return cart;
+    }
+
+    private static void addLine(CartEntity cart, ProductEntity product, int quantity) {
+        CartLineEntity line = new CartLineEntity();
+        line.setCart(cart);
+        line.setProduct(product);
+        line.setQuantity(quantity);
+        cart.getLines().add(line);
+    }
+}

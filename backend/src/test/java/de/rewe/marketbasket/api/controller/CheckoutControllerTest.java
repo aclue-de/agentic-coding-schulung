@@ -1,0 +1,37 @@
+package de.rewe.marketbasket.api.controller;
+
+import static org.mockito.ArgumentMatchers.anyMap;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import de.rewe.marketbasket.core.checkout.CheckoutService;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+
+/** Web slice test (@WebMvcTest) for the api layer — the endpoint returns the service's quote. */
+@WebMvcTest(CheckoutController.class)
+class CheckoutControllerTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @MockBean
+    private CheckoutService checkoutService;
+
+    @Test
+    void quote_returns_total_from_service() throws Exception {
+        when(checkoutService.quoteTotalCents(anyMap())).thenReturn(710L);
+
+        mockMvc.perform(post("/checkout/quote")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"items\":[{\"productId\":1,\"quantity\":3}]}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalCents").value(710));
+    }
+}
