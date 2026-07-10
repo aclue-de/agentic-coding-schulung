@@ -101,6 +101,25 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/SlotReply'
+  /reservations:
+    post:
+      summary: Abholfenster für einen Warenkorb reservieren
+      operationId: createReservation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReservationRequest'
+      responses:
+        '201':
+          description: Reservierung angelegt
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReservationReply'
+        '409':
+          description: Abholfenster ist ausgebucht
 components:
   schemas:
     ProductRequest:
@@ -213,3 +232,46 @@ components:
           type: integer
           description: Freie Plätze (Kapazität minus Reservierungen).
           example: 5
+    ReservationRequest:
+      type: object
+      required: [slotId, items]
+      properties:
+        slotId:
+          type: integer
+          format: int64
+          example: 1
+        items:
+          type: array
+          items:
+            type: object
+            required: [productId, quantity]
+            properties:
+              productId:
+                type: integer
+                format: int64
+                example: 1
+              quantity:
+                type: integer
+                example: 2
+    ReservationReply:
+      type: object
+      required: [id, slotId, startsAt, endsAt, remainingCapacity]
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 1
+        slotId:
+          type: integer
+          format: int64
+          example: 1
+        startsAt:
+          type: string
+          format: date-time
+        endsAt:
+          type: string
+          format: date-time
+        remainingCapacity:
+          type: integer
+          description: Freie Plätze nach dieser Reservierung.
+          example: 4
