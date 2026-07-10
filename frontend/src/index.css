@@ -271,3 +271,136 @@ body {
   gap: 0.75rem;
   flex-wrap: wrap;
 }
+
+/* Primary "continue to pickup" action. */
+.cart-summary__proceed {
+  background: var(--rewe-red);
+  color: #fff;
+  border-color: var(--rewe-red);
+  font-weight: 600;
+}
+
+.cart-summary__proceed:hover {
+  background: var(--rewe-red-dark);
+  border-color: var(--rewe-red-dark);
+}
+
+/* Slot picker */
+.checkout__back {
+  margin-bottom: 1rem;
+  padding-left: 0;
+  background: transparent;
+  border-color: transparent;
+  color: var(--rewe-red);
+}
+
+.slot-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.slot-picker__title {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.slot-picker__day {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.slot-picker__day-label {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--color-muted);
+  text-transform: capitalize;
+}
+
+.slot-picker__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 0.6rem;
+}
+
+.slot-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.12s ease, background 0.12s ease;
+}
+
+.slot-card:hover:not(:disabled) {
+  border-color: var(--rewe-red);
+}
+
+.slot-card--selected {
+  border-color: var(--rewe-red);
+  background: #fdecee;
+}
+
+.slot-card:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.slot-card__time {
+  font-weight: 600;
+}
+
+.slot-card__free {
+  font-size: 0.8rem;
+  color: var(--color-muted);
+}
+
+.slot-picker__error {
+  margin: 0;
+  color: var(--rewe-red-dark);
+}
+
+.slot-picker__confirm {
+  align-self: flex-start;
+  padding: 0.55rem 1.1rem;
+  background: var(--rewe-red);
+  color: #fff;
+  border-color: var(--rewe-red);
+  font-weight: 600;
+}
+
+.slot-picker__confirm:hover:not(:disabled) {
+  background: var(--rewe-red-dark);
+  border-color: var(--rewe-red-dark);
+}
+
+.slot-picker__confirm:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Reservation confirmation */
+.reservation-confirmation {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.reservation-confirmation__title {
+  margin: 0;
+  color: var(--rewe-red);
+}
+
+.reservation-confirmation__done {
+  background: var(--rewe-red);
+  color: #fff;
+  border-color: var(--rewe-red);
+  font-weight: 600;
+}

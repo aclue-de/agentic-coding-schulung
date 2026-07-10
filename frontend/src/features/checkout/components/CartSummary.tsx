@@ -4,10 +4,11 @@ import { Button } from '@/shared/components/Button'
 interface Props {
   totalCents: number | undefined
   onClear: () => void
+  onProceed: () => void
 }
 
 // Cart summary: authoritative total (from the backend quote) + actions.
-export function CartSummary({ totalCents, onClear }: Props) {
+export function CartSummary({ totalCents, onClear, onProceed }: Props) {
   return (
     <Card>
       <div className="cart-summary">
@@ -20,6 +21,9 @@ export function CartSummary({ totalCents, onClear }: Props) {
         <div className="cart-summary__actions">
           <Button className="btn" onClick={onClear}>
             Warenkorb leeren
+          </Button>
+          <Button className="btn cart-summary__proceed" onClick={onProceed}>
+            Weiter zur Abholung
           </Button>
         </div>
       </div>
