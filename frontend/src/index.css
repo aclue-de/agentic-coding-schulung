@@ -28,11 +28,14 @@ body {
 
 /* App shell */
 .app-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
   height: var(--header-h);
   background: var(--rewe-red);
   color: #fff;
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 0.75rem;
   padding: 0 1.5rem;
 }
@@ -41,13 +44,34 @@ body {
   font-weight: 800;
   font-size: 1.15rem;
   letter-spacing: -0.01em;
-  align-self: center;
 }
 
 .app-header__claim {
   font-size: 0.85rem;
   opacity: 0.9;
-  align-self: center;
+}
+
+.app-header__nav {
+  margin-left: auto;
+  display: flex;
+  gap: 1.25rem;
+}
+
+.app-header__link {
+  color: #fff;
+  text-decoration: none;
+  font-size: 0.95rem;
+  opacity: 0.85;
+}
+
+.app-header__link:hover {
+  opacity: 1;
+}
+
+.app-header__link--active {
+  opacity: 1;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 .app-content {
