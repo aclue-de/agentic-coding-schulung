@@ -161,3 +161,47 @@ body {
   gap: 1rem;
   margin-top: 1rem;
 }
+
+/* Add-to-cart button on product cards */
+.product-card__add {
+  margin-top: 0.75rem;
+  width: 100%;
+  background: var(--rewe-red);
+  color: #fff;
+  border-color: var(--rewe-red);
+  font-weight: 600;
+}
+
+.product-card__add:hover {
+  background: var(--rewe-red-dark);
+  border-color: var(--rewe-red-dark);
+}
+
+/* Cart / checkout page */
+.cart-list {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0;
+}
+
+.cart-line {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.cart-line__name {
+  flex: 1;
+}
+
+.cart-line input {
+  width: 4rem;
+  padding: 0.25rem;
+}
+
+.cart-total {
+  font-size: 1.15rem;
+  margin: 1rem 0;
+}

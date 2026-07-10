@@ -1,9 +1,12 @@
 import { Card } from '@/shared/components/Card'
 import { Badge } from '@/shared/components/Badge'
+import { Button } from '@/shared/components/Button'
+import { useCart } from '@/shared/cart/CartContext'
 import { OfferBadge } from './OfferBadge'
 import type { Product } from '../types/product'
 
 export function ProductCard({ product }: { product: Product }) {
+  const { addProduct } = useCart()
   return (
     <Card>
       <div className="product-card__category">{product.category}</div>
@@ -19,6 +22,9 @@ export function ProductCard({ product }: { product: Product }) {
           <OfferBadge key={offer.id} offer={offer} />
         ))}
       </div>
+      <Button className="btn product-card__add" onClick={() => addProduct(product)}>
+        In den Warenkorb
+      </Button>
     </Card>
   )
 }
