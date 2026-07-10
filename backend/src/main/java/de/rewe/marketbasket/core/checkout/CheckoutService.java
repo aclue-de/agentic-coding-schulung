@@ -5,6 +5,7 @@ import de.rewe.marketbasket.data.entity.CartLineEntity;
 import de.rewe.marketbasket.data.entity.ProductEntity;
 import de.rewe.marketbasket.data.repository.ProductRepository;
 import java.util.Map;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -14,14 +15,30 @@ public class CheckoutService {
 
     private final ProductRepository productRepository;
     private final PriceCalculator priceCalculator;
+    private final long minimumOrderCents;
 
-    public CheckoutService(ProductRepository productRepository, PriceCalculator priceCalculator) {
+    public CheckoutService(ProductRepository productRepository, PriceCalculator priceCalculator,
+                           @Value("${marketbasket.min-order-cents:1000}") long minimumOrderCents) {
         this.productRepository = productRepository;
         this.priceCalculator = priceCalculator;
+        this.minimumOrderCents = minimumOrderCents;
     }
 
+    /** Prices the given cart lines: gross subtotal, staggered discount and net total. */
     @Transactional(readOnly = true)
-    public long quoteTotalCents(Map<Long, Integer> quantitiesByProductId) {
+    public Quote quote(Map<Long, Integer> quantitiesByProductId) {
+        CartEntity cart = buildCart(quantitiesByProductId);
+        long subtotal = priceCalculator.calculateSubtotalCents(cart);
+        long total = priceCalculator.calculateTotalCents(cart);
+        return new Quote(subtotal, subtotal - total, total);
+    }
+
+    /** Minimum order value (cents); exposed so the client can gate checkout and show how much is missing. */
+    public long minimumOrderCents() {
+        return minimumOrderCents;
+    }
+
+    private CartEntity buildCart(Map<Long, Integer> quantitiesByProductId) {
         CartEntity cart = new CartEntity();
         quantitiesByProductId.forEach((productId, quantity) -> {
             ProductEntity product = productRepository.findById(productId)
@@ -32,6 +49,6 @@ public class CheckoutService {
             line.setQuantity(quantity);
             cart.getLines().add(line);
         });
-        return priceCalculator.calculateTotalCents(cart);
+        return cart;
     }
 }

@@ -15,24 +15,32 @@ import org.junit.jupiter.api.Test;
 class CheckoutServiceTest {
 
     private final ProductRepository productRepository = mock(ProductRepository.class);
-    private final CheckoutService checkoutService = new CheckoutService(productRepository, new PriceCalculator());
+    private final CheckoutService checkoutService =
+            new CheckoutService(productRepository, new PriceCalculator(), 1000L);
 
     @Test
-    void quotes_total_with_tier_discount() {
+    void quotes_breakdown_with_tier_discount() {
         ProductEntity product = new ProductEntity();
         product.setPriceCents(890);
         when(productRepository.findById(1L)).thenReturn(Optional.of(product));
 
-        long total = checkoutService.quoteTotalCents(Map.of(1L, 3));
+        Quote quote = checkoutService.quote(Map.of(1L, 3));
 
-        assertThat(total).isEqualTo(2536); // 890*3 = 2670, 5% = 134 -> 2536
+        assertThat(quote.subtotalCents()).isEqualTo(2670); // 890 * 3
+        assertThat(quote.discountCents()).isEqualTo(134);   // 5%
+        assertThat(quote.totalCents()).isEqualTo(2536);     // 2670 - 134
     }
 
     @Test
     void rejects_unknown_product() {
         when(productRepository.findById(99L)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> checkoutService.quoteTotalCents(Map.of(99L, 1)))
+        assertThatThrownBy(() -> checkoutService.quote(Map.of(99L, 1)))
                 .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void exposes_the_minimum_order_value() {
+        assertThat(checkoutService.minimumOrderCents()).isEqualTo(1000);
     }
 }

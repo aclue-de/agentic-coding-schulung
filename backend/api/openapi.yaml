@@ -202,12 +202,27 @@ components:
                 example: 3
     QuoteReply:
       type: object
-      required: [totalCents]
+      required: [subtotalCents, discountCents, totalCents, minOrderCents]
       properties:
+        subtotalCents:
+          type: integer
+          format: int64
+          description: Brutto-Zwischensumme vor Rabatt in Cent.
+          example: 2670
+        discountCents:
+          type: integer
+          format: int64
+          description: Staffelrabatt in Cent (Zwischensumme minus Summe).
+          example: 134
         totalCents:
           type: integer
           format: int64
-          example: 710
+          example: 2536
+        minOrderCents:
+          type: integer
+          format: int64
+          description: Mindestbestellwert in Cent (Grenze inklusive).
+          example: 1000
     SlotReply:
       type: object
       required: [id, startsAt, endsAt, capacity, remainingCapacity]

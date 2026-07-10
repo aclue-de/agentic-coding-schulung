@@ -3,6 +3,7 @@ package de.rewe.marketbasket.api.controller;
 import de.rewe.marketbasket.api.contract.QuoteReply;
 import de.rewe.marketbasket.api.contract.QuoteRequest;
 import de.rewe.marketbasket.core.checkout.CheckoutService;
+import de.rewe.marketbasket.core.checkout.Quote;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -27,6 +28,8 @@ public class CheckoutController {
         for (QuoteRequest.QuoteItem item : request.items()) {
             quantities.merge(item.productId(), item.quantity(), Integer::sum);
         }
-        return new QuoteReply(checkoutService.quoteTotalCents(quantities));
+        Quote quote = checkoutService.quote(quantities);
+        return new QuoteReply(quote.subtotalCents(), quote.discountCents(), quote.totalCents(),
+                checkoutService.minimumOrderCents());
     }
 }

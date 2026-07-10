@@ -17,6 +17,15 @@ public class PriceCalculator {
      * Total cart price in cents after a per-line staggered discount (Staffelrabatt),
      * commercially rounded (HALF_UP) to whole cents per line.
      */
+    /** Gross cart total in cents before any discount (sum of unit price times quantity). */
+    public long calculateSubtotalCents(CartEntity cart) {
+        long subtotal = 0;
+        for (CartLineEntity line : cart.getLines()) {
+            subtotal += line.getProduct().getPriceCents() * line.getQuantity();
+        }
+        return subtotal;
+    }
+
     public long calculateTotalCents(CartEntity cart) {
         long total = 0;
         for (CartLineEntity line : cart.getLines()) {

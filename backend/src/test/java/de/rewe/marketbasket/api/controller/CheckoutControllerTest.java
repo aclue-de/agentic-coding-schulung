@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import de.rewe.marketbasket.core.checkout.CheckoutService;
+import de.rewe.marketbasket.core.checkout.Quote;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -26,12 +27,16 @@ class CheckoutControllerTest {
 
     @Test
     void quote_returns_total_from_service() throws Exception {
-        when(checkoutService.quoteTotalCents(anyMap())).thenReturn(710L);
+        when(checkoutService.quote(anyMap())).thenReturn(new Quote(800L, 90L, 710L));
+        when(checkoutService.minimumOrderCents()).thenReturn(1000L);
 
         mockMvc.perform(post("/checkout/quote")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"items\":[{\"productId\":1,\"quantity\":3}]}"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.totalCents").value(710));
+                .andExpect(jsonPath("$.subtotalCents").value(800))
+                .andExpect(jsonPath("$.discountCents").value(90))
+                .andExpect(jsonPath("$.totalCents").value(710))
+                .andExpect(jsonPath("$.minOrderCents").value(1000));
     }
 }
