@@ -248,11 +248,27 @@ body {
   gap: 0.75rem;
 }
 
+.cart-summary__lines {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
 .cart-summary__row {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
   font-size: 1.1rem;
+}
+
+.cart-summary__row--discount {
+  color: var(--rewe-red);
+}
+
+.cart-summary__row--total {
+  margin-top: 0.35rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--color-border);
 }
 
 .cart-summary__total {
@@ -263,6 +279,12 @@ body {
 .cart-summary__note {
   margin: 0;
   font-size: 0.85rem;
+  color: var(--color-muted);
+}
+
+.cart-summary__hint {
+  margin: 0;
+  font-size: 0.8rem;
   color: var(--color-muted);
 }
 
@@ -280,9 +302,14 @@ body {
   font-weight: 600;
 }
 
-.cart-summary__proceed:hover {
+.cart-summary__proceed:hover:not(:disabled) {
   background: var(--rewe-red-dark);
   border-color: var(--rewe-red-dark);
+}
+
+.cart-summary__proceed:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 /* Slot picker */

@@ -88,11 +88,7 @@ export function CheckoutPage() {
         </ul>
       </Card>
       <div className="checkout__summary">
-        <CartSummary
-          totalCents={quote.data?.totalCents}
-          onClear={clear}
-          onProceed={() => setStep('slot')}
-        />
+        <CartSummary quote={quote.data} onClear={clear} onProceed={() => setStep('slot')} />
       </div>
     </main>
   )

@@ -6,7 +6,10 @@ export interface QuoteItem {
 }
 
 export interface Quote {
+  subtotalCents: number
+  discountCents: number
   totalCents: number
+  minOrderCents: number
 }
 
 // Asks the backend for the authoritative total (incl. staggered discounts) for the given cart lines.
