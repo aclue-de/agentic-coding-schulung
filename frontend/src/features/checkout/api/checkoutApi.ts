@@ -5,7 +5,18 @@ export interface QuoteItem {
   quantity: number
 }
 
+export interface QuoteLine {
+  productId: number
+  quantity: number
+  unitPriceCents: number
+  grossCents: number
+  discountPercent: number
+  discountCents: number
+  netCents: number
+}
+
 export interface Quote {
+  lines: QuoteLine[]
   subtotalCents: number
   discountCents: number
   totalCents: number

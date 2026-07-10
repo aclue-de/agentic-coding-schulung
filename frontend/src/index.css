@@ -227,8 +227,18 @@ body {
 
 .cart-line__total {
   min-width: 5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
   text-align: right;
   font-weight: 600;
+}
+
+.cart-line__gross {
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: var(--color-muted);
+  text-decoration: line-through;
 }
 
 .cart-line__remove {

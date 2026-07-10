@@ -71,7 +71,8 @@ export function CheckoutPage() {
     )
   }
 
-  // 4) Cart review.
+  // 4) Cart review — per-line prices come from the quote.
+  const lineByProduct = new Map((quote.data?.lines ?? []).map((line) => [line.productId, line] as const))
   return (
     <main>
       <h1>Warenkorb</h1>
@@ -81,6 +82,7 @@ export function CheckoutPage() {
             <CartLine
               key={item.productId}
               item={item}
+              quoteLine={lineByProduct.get(item.productId)}
               onQuantityChange={(quantity) => setQuantity(item.productId, quantity)}
               onRemove={() => removeProduct(item.productId)}
             />
