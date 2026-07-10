@@ -51,7 +51,19 @@ class CatalogServiceTest {
         ArgumentCaptor<Pageable> captor = ArgumentCaptor.forClass(Pageable.class);
         verify(repository).findAll(any(Specification.class), captor.capture());
         assertThat(captor.getValue().getSort().toList())
-                .containsExactly(Sort.Order.asc("name"), Sort.Order.asc("id"));
+                .containsExactly(Sort.Order.asc("nameSort"), Sort.Order.asc("id"));
+    }
+
+    @Test
+    void translates_name_sort_to_the_german_sort_key() {
+        when(repository.findAll(any(Specification.class), any(Pageable.class))).thenReturn(Page.empty());
+
+        service.find(noFilter, PageRequest.of(0, 20, Sort.by(Sort.Order.desc("name"))));
+
+        ArgumentCaptor<Pageable> captor = ArgumentCaptor.forClass(Pageable.class);
+        verify(repository).findAll(any(Specification.class), captor.capture());
+        assertThat(captor.getValue().getSort().toList())
+                .containsExactly(Sort.Order.desc("nameSort"), Sort.Order.asc("id"));
     }
 
     @Test

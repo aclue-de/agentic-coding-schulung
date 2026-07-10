@@ -23,8 +23,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class CatalogService {
 
-    /** Allowed client sort field &rarr; entity attribute. Only these fields may be sorted on. */
-    private static final Map<String, String> SORTABLE = Map.of("name", "name", "price", "priceCents");
+    /** Allowed client sort field &rarr; entity attribute. "name" uses the German sort key (ADR-0005). */
+    private static final Map<String, String> SORTABLE = Map.of("name", "nameSort", "price", "priceCents");
 
     private final ProductRepository productRepository;
     private final ProductMapper productMapper;
@@ -78,7 +78,7 @@ public class CatalogService {
             orders.add(new Sort.Order(order.getDirection(), field));
         }
         if (orders.isEmpty()) {
-            orders.add(Sort.Order.asc("name"));
+            orders.add(Sort.Order.asc("nameSort"));
         }
         orders.add(Sort.Order.asc("id"));
         return PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), Sort.by(orders));

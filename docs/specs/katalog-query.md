@@ -18,11 +18,12 @@ Kunden finden schneller (gezielt filtern/sortieren, blättern) und können eine 
 
 - **Muss:** Ein Endpunkt `GET /products` mit Query-Parametern für Filter, Sortierung und Pagination; Antwort als `Page`-Envelope.
 - **Muss:** Sortierung mit **stabiler, totaler Ordnung** (sekundär nach `id`).
+- **Muss:** Namenssortierung in **deutscher** Reihenfolge (`ä ≈ a`) über einen normalisierten Sortierschlüssel — nicht per Codepoint (Finding F6).
 - **Muss:** Produkte **mit Offers, ohne N+1**.
 - **Muss:** Freitextsuche **parametrisiert** (injection-sicher).
 - **Muss:** Frontend spiegelt Filter/Sort/Seite in den **URL-Query**.
 - **Soll:** Größen-Limit (`size`) clampen statt ablehnen; ungültige Parameter → `400`.
-- **Nicht-Ziel:** Sortierung nach **effektivem** Preis (Angebotsrabatt ist nicht preiswirksam — Finding F2); locale-genaue deutsche Kollation (DB-Default genügt für die Übung); Keyset/Endlos-Scroll.
+- **Nicht-Ziel:** Sortierung nach **effektivem** Preis (Angebotsrabatt ist nicht preiswirksam — Finding F2); Telefonbuch-Kollation (`ä→ae`, DIN 5007-2 — wir nutzen 5007-1 `ä→a`); Keyset/Endlos-Scroll.
 
 ## Kontrakt
 
@@ -60,6 +61,7 @@ angeforderter Sort **+ sekundär `id ASC`** (Tie-Breaker).
 - [ ] `category`, `tags` (UND), `minPrice`/`maxPrice`, `vatRatePercent`, `onOffer` grenzen **serverseitig** ein.
 - [ ] `q=Bio` findet per case-insensitiver Teilstring-Suche; `q=' OR '1'='1` bleibt **wirkungslos** (parametrisiert).
 - [ ] `sort=price,desc` sortiert absteigend nach Preis; bei Preisgleichheit **stabil nach `id`** — kein Datensatz erscheint über Seitengrenzen doppelt oder fehlt.
+- [ ] Namenssortierung folgt deutscher Kollation: „Äpfel" sortiert bei den A's, nicht hinter „Z" (Finding F6).
 - [ ] Envelope enthält `content`, `page`, `size`, `totalElements`, `totalPages`.
 - [ ] `size=1000` → auf 100 geclampt; `page=-1` oder `sort=foo,asc` → `400`.
 - [ ] Produkte werden **mit Offers in konstanter Query-Zahl** geladen (kein N+1) — Regressionstest über die Statement-Anzahl.

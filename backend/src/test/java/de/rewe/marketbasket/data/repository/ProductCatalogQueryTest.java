@@ -125,6 +125,19 @@ class ProductCatalogQueryTest {
     }
 
     @Test
+    void sorts_umlauts_in_german_order() {
+        repository.save(product("Zwiebeln", 100, "X", 7));
+        repository.save(product("Äpfel", 100, "X", 7));
+        repository.save(product("Baguette", 100, "X", 7));
+
+        List<ProductEntity> result =
+                repository.findAll(Specification.where(null), Sort.by("nameSort").ascending());
+
+        // ä sorts with a (DIN 5007-1) — not after z as a raw codepoint sort would place it.
+        assertThat(result).extracting(ProductEntity::getName).containsExactly("Äpfel", "Baguette", "Zwiebeln");
+    }
+
+    @Test
     void loads_offers_without_n_plus_1() {
         for (int i = 0; i < 10; i++) {
             repository.save(withOffer(product("P" + i, 200, "X", 7)));

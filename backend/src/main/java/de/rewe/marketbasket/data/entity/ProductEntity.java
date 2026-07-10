@@ -7,9 +7,12 @@ import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import org.hibernate.annotations.BatchSize;
 
 @Entity
@@ -17,6 +20,9 @@ import org.hibernate.annotations.BatchSize;
 public class ProductEntity extends BaseEntity {
 
     private String name;
+    // Normalized sort key (lowercase, umlauts folded) so "name" sorts in German order — not by codepoint,
+    // where ä/ö/ü would land behind z. Computed on save; see ADR-0005 (Locale/Kollation).
+    private String nameSort;
     private long priceCents;
     private String category;
     private int vatRatePercent;
@@ -37,6 +43,18 @@ public class ProductEntity extends BaseEntity {
 
     public void setName(String name) {
         this.name = name;
+    }
+
+    public String getNameSort() {
+        return nameSort;
+    }
+
+    /** Keeps the German sort key in sync with the name on every insert/update (DIN 5007-1: ä→a, ö→o, ü→u, ß→ss). */
+    @PrePersist
+    @PreUpdate
+    private void computeSortKey() {
+        this.nameSort = name == null ? null : name.toLowerCase(Locale.GERMAN)
+                .replace("ä", "a").replace("ö", "o").replace("ü", "u").replace("ß", "ss");
     }
 
     public long getPriceCents() {
