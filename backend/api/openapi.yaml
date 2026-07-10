@@ -71,6 +71,23 @@ paths:
       responses:
         '204':
           description: Gelöscht (kein Inhalt)
+  /checkout/quote:
+    post:
+      summary: Warenkorb kalkulieren (Summe nach Staffelrabatten)
+      operationId: quoteCheckout
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuoteRequest'
+      responses:
+        '200':
+          description: Verbindliche Summe in Cent
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuoteReply'
 components:
   schemas:
     ProductRequest:
@@ -134,3 +151,28 @@ components:
         discountPercent:
           type: integer
           example: 20
+    QuoteRequest:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            required: [productId, quantity]
+            properties:
+              productId:
+                type: integer
+                format: int64
+                example: 1
+              quantity:
+                type: integer
+                example: 3
+    QuoteReply:
+      type: object
+      required: [totalCents]
+      properties:
+        totalCents:
+          type: integer
+          format: int64
+          example: 710
