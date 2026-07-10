@@ -2,6 +2,7 @@ package de.rewe.marketbasket.data;
 
 import de.rewe.marketbasket.data.entity.OfferEntity;
 import de.rewe.marketbasket.data.entity.ProductEntity;
+import de.rewe.marketbasket.data.repository.ProductRepository;
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.boot.CommandLineRunner;
@@ -33,10 +34,10 @@ public class LocalSeed {
             catalogue.add(product("Roggenbrötchen", 39, "Backwaren"));
 
             // Getränke
-            catalogue.add(product("Hafermilch", 149, "Getraenke", "bio", "vegan"));
-            catalogue.add(product("Mineralwasser 6x1L", 399, "Getraenke"));
-            catalogue.add(product("Bio-Apfelsaft 1L", 219, "Getraenke", "bio", "vegan"));
-            catalogue.add(offer(product("Cola 6x0,33L", 349, "Getraenke"), "Wochenangebot", 15));
+            catalogue.add(product("Hafermilch", 149, "Getränke", "bio", "vegan"));
+            catalogue.add(product("Mineralwasser 6x1L", 399, "Getränke"));
+            catalogue.add(product("Bio-Apfelsaft 1L", 219, "Getränke", "bio", "vegan"));
+            catalogue.add(offer(product("Cola 6x0,33L", 349, "Getränke"), "Wochenangebot", 15));
 
             // Obst
             catalogue.add(product("Bananen (1 kg)", 189, "Obst", "vegan"));
@@ -51,23 +52,23 @@ public class LocalSeed {
             catalogue.add(product("Zwiebeln (1 kg)", 99, "Gemuese", "vegan"));
 
             // Käse
-            catalogue.add(product("Gouda jung", 219, "Kaese"));
-            catalogue.add(offer(product("Bergkäse", 379, "Kaese"), "Reife-Aktion", 10));
-            catalogue.add(product("Mozzarella", 149, "Kaese"));
+            catalogue.add(product("Gouda jung", 219, "Käse"));
+            catalogue.add(offer(product("Bergkäse", 379, "Käse"), "Reife-Aktion", 10));
+            catalogue.add(product("Mozzarella", 149, "Käse"));
 
             // Kühlregal
-            catalogue.add(product("Tofu natur", 199, "Kuehlregal", "bio", "vegan"));
-            catalogue.add(offer(product("Vegane Bratwurst", 279, "Kuehlregal", "vegan"), "Grill-Deal", 25));
-            catalogue.add(product("Bio-Joghurt", 89, "Kuehlregal", "bio"));
-            catalogue.add(product("Butter", 239, "Kuehlregal"));
+            catalogue.add(product("Tofu natur", 199, "Kühlregal", "bio", "vegan"));
+            catalogue.add(offer(product("Vegane Bratwurst", 279, "Kühlregal", "vegan"), "Grill-Deal", 25));
+            catalogue.add(product("Bio-Joghurt", 89, "Kühlregal", "bio"));
+            catalogue.add(product("Butter", 239, "Kühlregal"));
 
             // Süßwaren
-            catalogue.add(product("Zartbitterschokolade", 199, "Suesswaren", "vegan"));
-            catalogue.add(product("Fruchtgummi", 129, "Suesswaren"));
+            catalogue.add(product("Zartbitterschokolade", 199, "Süßwaren", "vegan"));
+            catalogue.add(product("Fruchtgummi", 129, "Süßwaren"));
 
             // Tiefkühl
-            catalogue.add(product("Bio-Gemüsemischung TK", 199, "Tiefkuehl", "bio", "vegan"));
-            catalogue.add(offer(product("Vegane Pizza", 349, "Tiefkuehl", "vegan"), "2 kaufen, 1 sparen", 30));
+            catalogue.add(product("Bio-Gemüsemischung TK", 199, "Tiefkühl", "bio", "vegan"));
+            catalogue.add(offer(product("Vegane Pizza", 349, "Tiefkühl", "vegan"), "2 kaufen, 1 sparen", 30));
 
             repository.saveAll(catalogue);
         };
