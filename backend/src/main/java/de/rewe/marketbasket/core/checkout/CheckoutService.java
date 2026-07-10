@@ -16,12 +16,15 @@ public class CheckoutService {
 
     private final ProductRepository productRepository;
     private final PriceCalculator priceCalculator;
+    private final TaxCalculator taxCalculator;
     private final long minimumOrderCents;
 
     public CheckoutService(ProductRepository productRepository, PriceCalculator priceCalculator,
+                           TaxCalculator taxCalculator,
                            @Value("${marketbasket.min-order-cents:1000}") long minimumOrderCents) {
         this.productRepository = productRepository;
         this.priceCalculator = priceCalculator;
+        this.taxCalculator = taxCalculator;
         this.minimumOrderCents = minimumOrderCents;
     }
 
@@ -31,8 +34,8 @@ public class CheckoutService {
         CartEntity cart = buildCart(quantitiesByProductId);
         List<LinePrice> lines = priceCalculator.priceLines(cart);
         long subtotal = lines.stream().mapToLong(LinePrice::grossCents).sum();
-        long total = lines.stream().mapToLong(LinePrice::netCents).sum();
-        return new Quote(lines, subtotal, subtotal - total, total);
+        long total = lines.stream().mapToLong(LinePrice::payableCents).sum();
+        return new Quote(lines, taxCalculator.vatGroups(lines), subtotal, subtotal - total, total);
     }
 
     /** Minimum order value (cents); exposed so the client can gate checkout and show how much is missing. */

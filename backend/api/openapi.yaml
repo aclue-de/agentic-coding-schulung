@@ -210,12 +210,16 @@ components:
                 example: 3
     QuoteReply:
       type: object
-      required: [lines, subtotalCents, discountCents, totalCents, minOrderCents]
+      required: [lines, vatGroups, subtotalCents, discountCents, totalCents, minOrderCents]
       properties:
         lines:
           type: array
           items:
             $ref: '#/components/schemas/QuoteLine'
+        vatGroups:
+          type: array
+          items:
+            $ref: '#/components/schemas/QuoteVatGroup'
         subtotalCents:
           type: integer
           format: int64
@@ -237,7 +241,7 @@ components:
           example: 1000
     QuoteLine:
       type: object
-      required: [productId, quantity, unitPriceCents, grossCents, discountPercent, discountCents, netCents]
+      required: [productId, quantity, unitPriceCents, grossCents, discountPercent, discountCents, payableCents, vatRatePercent]
       properties:
         productId:
           type: integer
@@ -263,11 +267,28 @@ components:
           type: integer
           format: int64
           example: 134
-        netCents:
+        payableCents:
           type: integer
           format: int64
-          description: Zeilensumme nach Rabatt.
+          description: Zeilensumme nach Rabatt (Brutto).
           example: 2536
+        vatRatePercent:
+          type: integer
+          description: Umsatzsteuersatz dieser Position in Prozent.
+          example: 7
+    QuoteVatGroup:
+      type: object
+      required: [ratePercent, vatCents]
+      properties:
+        ratePercent:
+          type: integer
+          description: Umsatzsteuersatz in Prozent.
+          example: 7
+        vatCents:
+          type: integer
+          format: int64
+          description: Im Brutto enthaltene Umsatzsteuer dieser Steuergruppe.
+          example: 47
     SlotReply:
       type: object
       required: [id, startsAt, endsAt, capacity, remainingCapacity]

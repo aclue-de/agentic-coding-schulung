@@ -39,14 +39,18 @@ class PriceCalculatorTest {
     }
 
     @Test
-    void price_lines_expose_gross_discount_and_net() {
-        assertThat(calculator.priceLines(cartWith(product(890), 3)))
+    void price_lines_expose_gross_discount_payable_and_vat_rate() {
+        ProductEntity p = product(890);
+        p.setVatRatePercent(7);
+
+        assertThat(calculator.priceLines(cartWith(p, 3)))
                 .singleElement()
                 .satisfies(line -> {
                     assertThat(line.grossCents()).isEqualTo(2670);
                     assertThat(line.discountPercent()).isEqualTo(5);
                     assertThat(line.discountCents()).isEqualTo(134);
-                    assertThat(line.netCents()).isEqualTo(2536);
+                    assertThat(line.payableCents()).isEqualTo(2536);
+                    assertThat(line.vatRatePercent()).isEqualTo(7);
                 });
     }
 

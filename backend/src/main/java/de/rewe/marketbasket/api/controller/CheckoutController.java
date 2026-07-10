@@ -32,9 +32,13 @@ public class CheckoutController {
         Quote quote = checkoutService.quote(quantities);
         List<QuoteReply.Line> lines = quote.lines().stream()
                 .map(line -> new QuoteReply.Line(line.productId(), line.quantity(), line.unitPriceCents(),
-                        line.grossCents(), line.discountPercent(), line.discountCents(), line.netCents()))
+                        line.grossCents(), line.discountPercent(), line.discountCents(), line.payableCents(),
+                        line.vatRatePercent()))
                 .toList();
-        return new QuoteReply(lines, quote.subtotalCents(), quote.discountCents(), quote.totalCents(),
+        List<QuoteReply.VatGroup> vatGroups = quote.vatGroups().stream()
+                .map(group -> new QuoteReply.VatGroup(group.ratePercent(), group.vatCents()))
+                .toList();
+        return new QuoteReply(lines, vatGroups, quote.subtotalCents(), quote.discountCents(), quote.totalCents(),
                 checkoutService.minimumOrderCents());
     }
 }

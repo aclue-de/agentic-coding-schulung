@@ -15,7 +15,7 @@ const euro = (cents: number) => `${(cents / 100).toFixed(2)} €`
 export function CartLine({ item, quoteLine, onQuantityChange, onRemove }: Props) {
   // Prices come from the backend quote; before it loads, fall back to the naive gross line total.
   const grossCents = quoteLine ? quoteLine.grossCents : item.priceCents * item.quantity
-  const netCents = quoteLine ? quoteLine.netCents : grossCents
+  const payableCents = quoteLine ? quoteLine.payableCents : grossCents
   const discountPercent = quoteLine && quoteLine.discountCents > 0 ? quoteLine.discountPercent : 0
   const discounted = discountPercent > 0
 
@@ -38,7 +38,7 @@ export function CartLine({ item, quoteLine, onQuantityChange, onRemove }: Props)
       />
       <span className="cart-line__total">
         {discounted && <span className="cart-line__gross">{euro(grossCents)}</span>}
-        <span>{euro(netCents)}</span>
+        <span>{euro(payableCents)}</span>
       </span>
       <Button
         className="btn cart-line__remove"

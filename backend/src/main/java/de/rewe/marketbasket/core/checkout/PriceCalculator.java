@@ -17,7 +17,7 @@ public class PriceCalculator {
 
     /** Total cart price in cents after the per-line staggered discount. */
     public long calculateTotalCents(CartEntity cart) {
-        return priceLines(cart).stream().mapToLong(LinePrice::netCents).sum();
+        return priceLines(cart).stream().mapToLong(LinePrice::payableCents).sum();
     }
 
     /** Per-line breakdown: gross, discount percent, discount and net — all in cents. */
@@ -30,7 +30,8 @@ public class PriceCalculator {
             int percent = discountPercent(quantity);
             long lineDiscount = discountCents(grossCents, percent);
             lines.add(new LinePrice(line.getProduct().getId(), quantity, unitPriceCents,
-                    grossCents, percent, lineDiscount, grossCents - lineDiscount));
+                    grossCents, percent, lineDiscount, grossCents - lineDiscount,
+                    line.getProduct().getVatRatePercent()));
         }
         return lines;
     }

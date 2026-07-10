@@ -16,12 +16,13 @@ class CheckoutServiceTest {
 
     private final ProductRepository productRepository = mock(ProductRepository.class);
     private final CheckoutService checkoutService =
-            new CheckoutService(productRepository, new PriceCalculator(), 1000L);
+            new CheckoutService(productRepository, new PriceCalculator(), new TaxCalculator(), 1000L);
 
     @Test
     void quotes_breakdown_with_tier_discount() {
         ProductEntity product = new ProductEntity();
         product.setPriceCents(890);
+        product.setVatRatePercent(7);
         when(productRepository.findById(1L)).thenReturn(Optional.of(product));
 
         Quote quote = checkoutService.quote(Map.of(1L, 3));
@@ -30,7 +31,8 @@ class CheckoutServiceTest {
         assertThat(quote.discountCents()).isEqualTo(134);   // 5%
         assertThat(quote.totalCents()).isEqualTo(2536);     // 2670 - 134
         assertThat(quote.lines()).singleElement()
-                .satisfies(line -> assertThat(line.netCents()).isEqualTo(2536));
+                .satisfies(line -> assertThat(line.payableCents()).isEqualTo(2536));
+        assertThat(quote.vatGroups()).containsExactly(new VatGroup(7, 166)); // 2536 * 7 / 107
     }
 
     @Test
