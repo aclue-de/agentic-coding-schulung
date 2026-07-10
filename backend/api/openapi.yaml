@@ -202,8 +202,12 @@ components:
                 example: 3
     QuoteReply:
       type: object
-      required: [subtotalCents, discountCents, totalCents, minOrderCents]
+      required: [lines, subtotalCents, discountCents, totalCents, minOrderCents]
       properties:
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/QuoteLine'
         subtotalCents:
           type: integer
           format: int64
@@ -223,6 +227,39 @@ components:
           format: int64
           description: Mindestbestellwert in Cent (Grenze inklusive).
           example: 1000
+    QuoteLine:
+      type: object
+      required: [productId, quantity, unitPriceCents, grossCents, discountPercent, discountCents, netCents]
+      properties:
+        productId:
+          type: integer
+          format: int64
+          example: 1
+        quantity:
+          type: integer
+          example: 3
+        unitPriceCents:
+          type: integer
+          format: int64
+          example: 890
+        grossCents:
+          type: integer
+          format: int64
+          description: Menge × Stückpreis, vor Rabatt.
+          example: 2670
+        discountPercent:
+          type: integer
+          description: Angewandter Staffelrabatt-Satz in Prozent.
+          example: 5
+        discountCents:
+          type: integer
+          format: int64
+          example: 134
+        netCents:
+          type: integer
+          format: int64
+          description: Zeilensumme nach Rabatt.
+          example: 2536
     SlotReply:
       type: object
       required: [id, startsAt, endsAt, capacity, remainingCapacity]

@@ -29,6 +29,8 @@ class CheckoutServiceTest {
         assertThat(quote.subtotalCents()).isEqualTo(2670); // 890 * 3
         assertThat(quote.discountCents()).isEqualTo(134);   // 5%
         assertThat(quote.totalCents()).isEqualTo(2536);     // 2670 - 134
+        assertThat(quote.lines()).singleElement()
+                .satisfies(line -> assertThat(line.netCents()).isEqualTo(2536));
     }
 
     @Test

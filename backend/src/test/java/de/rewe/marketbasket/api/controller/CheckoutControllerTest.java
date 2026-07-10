@@ -7,7 +7,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import de.rewe.marketbasket.core.checkout.CheckoutService;
+import de.rewe.marketbasket.core.checkout.LinePrice;
 import de.rewe.marketbasket.core.checkout.Quote;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -27,16 +29,20 @@ class CheckoutControllerTest {
 
     @Test
     void quote_returns_total_from_service() throws Exception {
-        when(checkoutService.quote(anyMap())).thenReturn(new Quote(800L, 90L, 710L));
+        when(checkoutService.quote(anyMap())).thenReturn(new Quote(
+                List.of(new LinePrice(1L, 3, 300L, 900L, 5, 90L, 810L)), 900L, 90L, 810L));
         when(checkoutService.minimumOrderCents()).thenReturn(1000L);
 
         mockMvc.perform(post("/checkout/quote")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"items\":[{\"productId\":1,\"quantity\":3}]}"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.subtotalCents").value(800))
+                .andExpect(jsonPath("$.subtotalCents").value(900))
                 .andExpect(jsonPath("$.discountCents").value(90))
-                .andExpect(jsonPath("$.totalCents").value(710))
-                .andExpect(jsonPath("$.minOrderCents").value(1000));
+                .andExpect(jsonPath("$.totalCents").value(810))
+                .andExpect(jsonPath("$.minOrderCents").value(1000))
+                .andExpect(jsonPath("$.lines[0].grossCents").value(900))
+                .andExpect(jsonPath("$.lines[0].discountPercent").value(5))
+                .andExpect(jsonPath("$.lines[0].netCents").value(810));
     }
 }

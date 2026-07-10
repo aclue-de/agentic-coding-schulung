@@ -5,6 +5,7 @@ import de.rewe.marketbasket.api.contract.QuoteRequest;
 import de.rewe.marketbasket.core.checkout.CheckoutService;
 import de.rewe.marketbasket.core.checkout.Quote;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -29,7 +30,11 @@ public class CheckoutController {
             quantities.merge(item.productId(), item.quantity(), Integer::sum);
         }
         Quote quote = checkoutService.quote(quantities);
-        return new QuoteReply(quote.subtotalCents(), quote.discountCents(), quote.totalCents(),
+        List<QuoteReply.Line> lines = quote.lines().stream()
+                .map(line -> new QuoteReply.Line(line.productId(), line.quantity(), line.unitPriceCents(),
+                        line.grossCents(), line.discountPercent(), line.discountCents(), line.netCents()))
+                .toList();
+        return new QuoteReply(lines, quote.subtotalCents(), quote.discountCents(), quote.totalCents(),
                 checkoutService.minimumOrderCents());
     }
 }

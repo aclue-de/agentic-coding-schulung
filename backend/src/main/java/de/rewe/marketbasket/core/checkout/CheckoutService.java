@@ -4,6 +4,7 @@ import de.rewe.marketbasket.data.entity.CartEntity;
 import de.rewe.marketbasket.data.entity.CartLineEntity;
 import de.rewe.marketbasket.data.entity.ProductEntity;
 import de.rewe.marketbasket.data.repository.ProductRepository;
+import java.util.List;
 import java.util.Map;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -24,13 +25,14 @@ public class CheckoutService {
         this.minimumOrderCents = minimumOrderCents;
     }
 
-    /** Prices the given cart lines: gross subtotal, staggered discount and net total. */
+    /** Prices the given cart lines: per-line detail plus gross subtotal, staggered discount and net total. */
     @Transactional(readOnly = true)
     public Quote quote(Map<Long, Integer> quantitiesByProductId) {
         CartEntity cart = buildCart(quantitiesByProductId);
-        long subtotal = priceCalculator.calculateSubtotalCents(cart);
-        long total = priceCalculator.calculateTotalCents(cart);
-        return new Quote(subtotal, subtotal - total, total);
+        List<LinePrice> lines = priceCalculator.priceLines(cart);
+        long subtotal = lines.stream().mapToLong(LinePrice::grossCents).sum();
+        long total = lines.stream().mapToLong(LinePrice::netCents).sum();
+        return new Quote(lines, subtotal, subtotal - total, total);
     }
 
     /** Minimum order value (cents); exposed so the client can gate checkout and show how much is missing. */

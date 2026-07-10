@@ -39,6 +39,18 @@ class PriceCalculatorTest {
     }
 
     @Test
+    void price_lines_expose_gross_discount_and_net() {
+        assertThat(calculator.priceLines(cartWith(product(890), 3)))
+                .singleElement()
+                .satisfies(line -> {
+                    assertThat(line.grossCents()).isEqualTo(2670);
+                    assertThat(line.discountPercent()).isEqualTo(5);
+                    assertThat(line.discountCents()).isEqualTo(134);
+                    assertThat(line.netCents()).isEqualTo(2536);
+                });
+    }
+
+    @Test
     void rounds_each_line_independently_without_drift() {
         // three lines of (890, qty 3): each 2536 -> 7608, no cumulative rounding drift
         CartEntity cart = new CartEntity();
