@@ -1,5 +1,8 @@
+import { Card } from '@/shared/components/Card'
 import { useCart } from '@/shared/cart/CartContext'
 import { useQuote } from '../hooks/useQuote'
+import { CartLine } from './CartLine'
+import { CartSummary } from './CartSummary'
 
 export function CheckoutPage() {
   const { items, setQuantity, removeProduct, clear } = useCart()
@@ -17,31 +20,21 @@ export function CheckoutPage() {
   return (
     <main>
       <h1>Warenkorb</h1>
-      <ul className="cart-list">
-        {items.map((item) => (
-          <li key={item.productId} className="cart-line">
-            <span className="cart-line__name">{item.name}</span>
-            <input
-              type="number"
-              min={1}
-              value={item.quantity}
-              onChange={(e) => setQuantity(item.productId, Number(e.target.value))}
-              aria-label={`Menge für ${item.name}`}
+      <Card>
+        <ul className="cart-list">
+          {items.map((item) => (
+            <CartLine
+              key={item.productId}
+              item={item}
+              onQuantityChange={(quantity) => setQuantity(item.productId, quantity)}
+              onRemove={() => removeProduct(item.productId)}
             />
-            <span>{((item.priceCents * item.quantity) / 100).toFixed(2)} €</span>
-            <button className="btn" onClick={() => removeProduct(item.productId)}>
-              Entfernen
-            </button>
-          </li>
-        ))}
-      </ul>
-      <p className="cart-total">
-        Summe (inkl. Staffelrabatte):{' '}
-        <strong>{quote.data ? `${(quote.data.totalCents / 100).toFixed(2)} €` : '…'}</strong>
-      </p>
-      <button className="btn" onClick={clear}>
-        Warenkorb leeren
-      </button>
+          ))}
+        </ul>
+      </Card>
+      <div className="checkout__summary">
+        <CartSummary totalCents={quote.data?.totalCents} onClear={clear} />
+      </div>
     </main>
   )
 }
