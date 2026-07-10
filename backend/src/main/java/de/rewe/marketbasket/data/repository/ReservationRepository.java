@@ -11,6 +11,9 @@ public interface ReservationRepository extends BaseRepository<ReservationEntity,
     @Query("select r.pickupSlot.id as slotId, count(r) as reserved from ReservationEntity r group by r.pickupSlot.id")
     List<SlotReservationCount> countReservationsPerSlot();
 
+    /** Number of reservations for a single slot (used for the capacity check when reserving). */
+    long countByPickupSlot_Id(Long slotId);
+
     /** Projection of the grouped reservation count for one slot. */
     interface SlotReservationCount {
         Long getSlotId();
