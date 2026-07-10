@@ -21,6 +21,7 @@ class ProductRepositoryTest {
         product.setName("Bio-Vollkornbrot");
         product.setPriceCents(249);
         product.setCategory("Backwaren");
+        product.setVatRatePercent(7);
         product.setTags(List.of("bio"));
 
         productRepository.save(product);
@@ -29,6 +30,7 @@ class ProductRepositoryTest {
         assertThat(all).hasSize(1);
         assertThat(all.get(0).getId()).isNotNull();
         assertThat(all.get(0).getName()).isEqualTo("Bio-Vollkornbrot");
+        assertThat(all.get(0).getVatRatePercent()).isEqualTo(7);
         assertThat(all.get(0).getTags()).containsExactly("bio");
     }
 }

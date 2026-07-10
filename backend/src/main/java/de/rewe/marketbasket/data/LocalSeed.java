@@ -31,48 +31,54 @@ public class LocalSeed {
             }
             List<ProductEntity> catalogue = new ArrayList<>();
 
-            // Backwaren
-            catalogue.add(product("Bio-Vollkornbrot", 249, "Backwaren", "bio"));
-            catalogue.add(product("Baguette", 129, "Backwaren"));
-            catalogue.add(product("Butter-Croissant", 89, "Backwaren"));
-            catalogue.add(product("Roggenbrötchen", 39, "Backwaren"));
+            // Umsatzsteuersatz je Produkt bei der Anlage gesetzt (nicht aus der Kategorie abgeleitet):
+            // Lebensmittel i. d. R. ermäßigt (7 %), Getränke und Luxus-Lebensmittel regulär (19 %).
 
-            // Getränke
-            catalogue.add(product("Hafermilch", 149, "Getränke", "bio", "vegan"));
-            catalogue.add(product("Mineralwasser 6x1L", 399, "Getränke"));
-            catalogue.add(product("Bio-Apfelsaft 1L", 219, "Getränke", "bio", "vegan"));
-            catalogue.add(offer(product("Cola 6x0,33L", 349, "Getränke"), "Wochenangebot", 15));
+            // Backwaren
+            catalogue.add(product("Bio-Vollkornbrot", 249, "Backwaren", 7, "bio"));
+            catalogue.add(product("Baguette", 129, "Backwaren", 7));
+            catalogue.add(product("Butter-Croissant", 89, "Backwaren", 7));
+            catalogue.add(product("Roggenbrötchen", 39, "Backwaren", 7));
+
+            // Getränke — als Getränk regulär besteuert (19 %)
+            catalogue.add(product("Hafermilch", 149, "Getränke", 19, "bio", "vegan"));
+            catalogue.add(product("Mineralwasser 6x1L", 399, "Getränke", 19));
+            catalogue.add(product("Bio-Apfelsaft 1L", 219, "Getränke", 19, "bio", "vegan"));
+            catalogue.add(offer(product("Cola 6x0,33L", 349, "Getränke", 19), "Wochenangebot", 15));
 
             // Obst
-            catalogue.add(product("Bananen (1 kg)", 189, "Obst", "vegan"));
-            catalogue.add(product("Äpfel (1 kg)", 249, "Obst", "bio", "vegan"));
-            catalogue.add(offer(product("Erdbeeren 500g", 299, "Obst", "vegan"), "Nur diese Woche", 20));
-            catalogue.add(product("Bio-Zitronen (Netz)", 199, "Obst", "bio", "vegan"));
+            catalogue.add(product("Bananen (1 kg)", 189, "Obst", 7, "vegan"));
+            catalogue.add(product("Äpfel (1 kg)", 249, "Obst", 7, "bio", "vegan"));
+            catalogue.add(offer(product("Erdbeeren 500g", 299, "Obst", 7, "vegan"), "Nur diese Woche", 20));
+            catalogue.add(product("Bio-Zitronen (Netz)", 199, "Obst", 7, "bio", "vegan"));
 
             // Gemüse
-            catalogue.add(product("Karotten (1 kg)", 129, "Gemüse", "vegan"));
-            catalogue.add(product("Bio-Tomaten", 279, "Gemüse", "bio", "vegan"));
-            catalogue.add(product("Kartoffeln 2,5 kg", 199, "Gemüse", "vegan"));
-            catalogue.add(product("Zwiebeln (1 kg)", 99, "Gemüse", "vegan"));
+            catalogue.add(product("Karotten (1 kg)", 129, "Gemüse", 7, "vegan"));
+            catalogue.add(product("Bio-Tomaten", 279, "Gemüse", 7, "bio", "vegan"));
+            catalogue.add(product("Kartoffeln 2,5 kg", 199, "Gemüse", 7, "vegan"));
+            catalogue.add(product("Zwiebeln (1 kg)", 99, "Gemüse", 7, "vegan"));
 
             // Käse
-            catalogue.add(product("Gouda jung", 219, "Käse"));
-            catalogue.add(offer(product("Bergkäse", 379, "Käse"), "Reife-Aktion", 10));
-            catalogue.add(product("Mozzarella", 149, "Käse"));
+            catalogue.add(product("Gouda jung", 219, "Käse", 7));
+            catalogue.add(offer(product("Bergkäse", 379, "Käse", 7), "Reife-Aktion", 10));
+            catalogue.add(product("Mozzarella", 149, "Käse", 7));
 
             // Kühlregal
-            catalogue.add(product("Tofu natur", 199, "Kühlregal", "bio", "vegan"));
-            catalogue.add(offer(product("Vegane Bratwurst", 279, "Kühlregal", "vegan"), "Grill-Deal", 25));
-            catalogue.add(product("Bio-Joghurt", 89, "Kühlregal", "bio"));
-            catalogue.add(product("Butter", 239, "Kühlregal"));
+            catalogue.add(product("Tofu natur", 199, "Kühlregal", 7, "bio", "vegan"));
+            catalogue.add(offer(product("Vegane Bratwurst", 279, "Kühlregal", 7, "vegan"), "Grill-Deal", 25));
+            catalogue.add(product("Bio-Joghurt", 89, "Kühlregal", 7, "bio"));
+            catalogue.add(product("Butter", 239, "Kühlregal", 7));
 
             // Süßwaren
-            catalogue.add(product("Zartbitterschokolade", 199, "Süßwaren", "vegan"));
-            catalogue.add(product("Fruchtgummi", 129, "Süßwaren"));
+            catalogue.add(product("Zartbitterschokolade", 199, "Süßwaren", 7, "vegan"));
+            catalogue.add(product("Fruchtgummi", 129, "Süßwaren", 7));
 
             // Tiefkühl
-            catalogue.add(product("Bio-Gemüsemischung TK", 199, "Tiefkühl", "bio", "vegan"));
-            catalogue.add(offer(product("Vegane Pizza", 349, "Tiefkühl", "vegan"), "2 kaufen, 1 sparen", 30));
+            catalogue.add(product("Bio-Gemüsemischung TK", 199, "Tiefkühl", 7, "bio", "vegan"));
+            catalogue.add(offer(product("Vegane Pizza", 349, "Tiefkühl", 7, "vegan"), "2 kaufen, 1 sparen", 30));
+
+            // Feinkost — Luxus-Lebensmittel: trotz Lebensmittel regulär besteuert (19 %)
+            catalogue.add(product("Kaviar (50 g)", 2999, "Feinkost", 19));
 
             repository.saveAll(catalogue);
         };
@@ -101,11 +107,13 @@ public class LocalSeed {
         };
     }
 
-    private static ProductEntity product(String name, long priceCents, String category, String... tags) {
+    private static ProductEntity product(String name, long priceCents, String category, int vatRatePercent,
+                                         String... tags) {
         ProductEntity p = new ProductEntity();
         p.setName(name);
         p.setPriceCents(priceCents);
         p.setCategory(category);
+        p.setVatRatePercent(vatRatePercent);
         p.setTags(new ArrayList<>(List.of(tags)));
         return p;
     }

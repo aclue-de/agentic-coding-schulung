@@ -22,6 +22,7 @@ class ProductMapperTest {
         entity.setName("Bio-Vollkornbrot");
         entity.setPriceCents(249);
         entity.setCategory("Backwaren");
+        entity.setVatRatePercent(7);
         entity.setTags(List.of("bio"));
         OfferEntity offer = new OfferEntity();
         offer.setDescription("Wochenangebot");
@@ -33,6 +34,7 @@ class ProductMapperTest {
         assertThat(model.name()).isEqualTo("Bio-Vollkornbrot");
         assertThat(model.priceCents()).isEqualTo(249);
         assertThat(model.category()).isEqualTo("Backwaren");
+        assertThat(model.vatRatePercent()).isEqualTo(7);
         assertThat(model.tags()).containsExactly("bio");
         assertThat(model.offers()).hasSize(1);
         assertThat(model.offers().get(0).description()).isEqualTo("Wochenangebot");

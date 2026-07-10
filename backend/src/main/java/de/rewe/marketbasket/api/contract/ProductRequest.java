@@ -7,6 +7,7 @@ public record ProductRequest(
         String name,
         long priceCents,
         String category,
+        int vatRatePercent,
         List<String> tags
 ) implements BaseRequest {
 }

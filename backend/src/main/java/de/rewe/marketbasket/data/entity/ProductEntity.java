@@ -18,6 +18,7 @@ public class ProductEntity extends BaseEntity {
     private String name;
     private long priceCents;
     private String category;
+    private int vatRatePercent;
 
     @ElementCollection
     @CollectionTable(name = "product_tag", joinColumns = @JoinColumn(name = "product_id"))
@@ -49,6 +50,14 @@ public class ProductEntity extends BaseEntity {
 
     public void setCategory(String category) {
         this.category = category;
+    }
+
+    public int getVatRatePercent() {
+        return vatRatePercent;
+    }
+
+    public void setVatRatePercent(int vatRatePercent) {
+        this.vatRatePercent = vatRatePercent;
     }
 
     public List<String> getTags() {

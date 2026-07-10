@@ -124,7 +124,7 @@ components:
   schemas:
     ProductRequest:
       type: object
-      required: [name, priceCents, category]
+      required: [name, priceCents, category, vatRatePercent]
       properties:
         name:
           type: string
@@ -137,6 +137,10 @@ components:
         category:
           type: string
           example: Backwaren
+        vatRatePercent:
+          type: integer
+          description: Umsatzsteuersatz in Prozent (7 = ermäßigt, 19 = regulär).
+          example: 7
         tags:
           type: array
           items:
@@ -144,7 +148,7 @@ components:
           example: [bio]
     ProductReply:
       type: object
-      required: [id, name, priceCents, category]
+      required: [id, name, priceCents, category, vatRatePercent]
       properties:
         id:
           type: integer
@@ -160,6 +164,10 @@ components:
         category:
           type: string
           example: Backwaren
+        vatRatePercent:
+          type: integer
+          description: Umsatzsteuersatz in Prozent (7 = ermäßigt, 19 = regulär).
+          example: 7
         tags:
           type: array
           items:

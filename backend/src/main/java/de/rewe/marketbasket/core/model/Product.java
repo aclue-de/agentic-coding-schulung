@@ -8,6 +8,7 @@ public record Product(
         String name,
         long priceCents,
         String category,
+        int vatRatePercent,
         List<String> tags,
         List<Offer> offers
 ) implements BaseModel {

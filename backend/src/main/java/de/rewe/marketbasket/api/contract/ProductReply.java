@@ -8,6 +8,7 @@ public record ProductReply(
         String name,
         long priceCents,
         String category,
+        int vatRatePercent,
         List<String> tags,
         List<OfferReply> offers
 ) implements BaseReply {
