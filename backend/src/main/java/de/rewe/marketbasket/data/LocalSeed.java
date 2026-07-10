@@ -1,8 +1,12 @@
 package de.rewe.marketbasket.data;
 
 import de.rewe.marketbasket.data.entity.OfferEntity;
+import de.rewe.marketbasket.data.entity.PickupSlotEntity;
 import de.rewe.marketbasket.data.entity.ProductEntity;
+import de.rewe.marketbasket.data.repository.PickupSlotRepository;
 import de.rewe.marketbasket.data.repository.ProductRepository;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.boot.CommandLineRunner;
@@ -74,6 +78,29 @@ public class LocalSeed {
         };
     }
 
+    /**
+     * Seeds pickup slots for the next few days (three windows per day). Reservations are created via the
+     * checkout flow (issue #1), so on a fresh start every slot is fully available.
+     */
+    @Bean
+    CommandLineRunner seedPickupSlots(PickupSlotRepository repository) {
+        return args -> {
+            if (repository.count() > 0) {
+                return;
+            }
+            ZoneId zone = ZoneId.of("Europe/Berlin");
+            LocalDate today = LocalDate.now(zone);
+            List<PickupSlotEntity> slots = new ArrayList<>();
+            for (int day = 1; day <= 3; day++) {
+                LocalDate date = today.plusDays(day);
+                slots.add(slot(date, 10, 12, 8, zone));
+                slots.add(slot(date, 12, 14, 5, zone));
+                slots.add(slot(date, 16, 18, 10, zone));
+            }
+            repository.saveAll(slots);
+        };
+    }
+
     private static ProductEntity product(String name, long priceCents, String category, String... tags) {
         ProductEntity p = new ProductEntity();
         p.setName(name);
@@ -91,5 +118,13 @@ public class LocalSeed {
         o.setProduct(product);
         product.getOffers().add(o);
         return product;
+    }
+
+    private static PickupSlotEntity slot(LocalDate date, int fromHour, int toHour, int capacity, ZoneId zone) {
+        PickupSlotEntity slot = new PickupSlotEntity();
+        slot.setStartsAt(date.atTime(fromHour, 0).atZone(zone).toInstant());
+        slot.setEndsAt(date.atTime(toHour, 0).atZone(zone).toInstant());
+        slot.setCapacity(capacity);
+        return slot;
     }
 }
