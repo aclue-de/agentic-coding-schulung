@@ -13,6 +13,7 @@ Dieser Ordner hält die Architektur-Entscheidungen von MarketBasket als [MADR](h
 | [0002](0002-schichtenarchitektur.md) | Schichtenarchitektur (Backend) & Projektstruktur (Frontend) | accepted |
 | [0003](0003-ort-der-slot-reservierung.md) | Ort der Slot-Reservierung | accepted |
 | [0004](0004-preis-und-steuermodell.md) | Preis- und Steuermodell (Umsatzsteuer) | accepted |
+| [0005](0005-katalog-query.md) | Katalog-Query (Filter/Sort/Pagination, URL-Zustand) | accepted |
 
 ## Prozess: ADR als Pull Request (= RFC)
 
