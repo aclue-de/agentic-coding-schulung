@@ -1,5 +1,7 @@
 package de.rewe.marketbasket.core.slot;
 
+import de.rewe.marketbasket.core.checkout.BelowMinimumOrderException;
+import de.rewe.marketbasket.core.checkout.PriceCalculator;
 import de.rewe.marketbasket.core.model.Reservation;
 import de.rewe.marketbasket.data.entity.CartEntity;
 import de.rewe.marketbasket.data.entity.CartLineEntity;
@@ -11,12 +13,14 @@ import de.rewe.marketbasket.data.repository.PickupSlotRepository;
 import de.rewe.marketbasket.data.repository.ProductRepository;
 import de.rewe.marketbasket.data.repository.ReservationRepository;
 import java.util.Map;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Reserves a pickup slot for a cart. The capacity check locks the slot row (pessimistic write) and
- * counts existing reservations under that lock, so two concurrent requests cannot overbook a slot.
+ * Reserves a pickup slot for a cart. Enforces the minimum order value (inclusive boundary) before
+ * touching the slot, then checks capacity under a pessimistic write lock so two concurrent requests
+ * cannot overbook a slot.
  */
 @Service
 public class ReservationService {
@@ -25,20 +29,33 @@ public class ReservationService {
     private final ReservationRepository reservationRepository;
     private final CartRepository cartRepository;
     private final ProductRepository productRepository;
+    private final PriceCalculator priceCalculator;
+    private final long minimumOrderCents;
 
     public ReservationService(PickupSlotRepository pickupSlotRepository,
                               ReservationRepository reservationRepository,
                               CartRepository cartRepository,
-                              ProductRepository productRepository) {
+                              ProductRepository productRepository,
+                              PriceCalculator priceCalculator,
+                              @Value("${marketbasket.min-order-cents:1000}") long minimumOrderCents) {
         this.pickupSlotRepository = pickupSlotRepository;
         this.reservationRepository = reservationRepository;
         this.cartRepository = cartRepository;
         this.productRepository = productRepository;
+        this.priceCalculator = priceCalculator;
+        this.minimumOrderCents = minimumOrderCents;
     }
 
-    /** Persists the cart and reserves the slot, or throws {@link SlotFullException} if it is full. */
+    /** Persists the cart and reserves the slot; rejects orders below the minimum or a full slot. */
     @Transactional
     public Reservation reserve(long slotId, Map<Long, Integer> quantitiesByProductId) {
+        CartEntity cart = buildCart(quantitiesByProductId);
+
+        long totalCents = priceCalculator.calculateTotalCents(cart);
+        if (totalCents < minimumOrderCents) {
+            throw new BelowMinimumOrderException(totalCents, minimumOrderCents);
+        }
+
         PickupSlotEntity slot = pickupSlotRepository.findByIdForUpdate(slotId)
                 .orElseThrow(() -> new IllegalArgumentException("Unknown slot: " + slotId));
 
@@ -47,7 +64,7 @@ public class ReservationService {
             throw new SlotFullException(slotId);
         }
 
-        CartEntity cart = cartRepository.save(buildCart(quantitiesByProductId));
+        cartRepository.save(cart);
 
         ReservationEntity reservation = new ReservationEntity();
         reservation.setPickupSlot(slot);

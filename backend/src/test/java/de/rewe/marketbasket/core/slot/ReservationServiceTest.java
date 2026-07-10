@@ -8,6 +8,8 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import de.rewe.marketbasket.core.checkout.BelowMinimumOrderException;
+import de.rewe.marketbasket.core.checkout.PriceCalculator;
 import de.rewe.marketbasket.core.model.Reservation;
 import de.rewe.marketbasket.data.entity.PickupSlotEntity;
 import de.rewe.marketbasket.data.entity.ProductEntity;
@@ -21,24 +23,27 @@ import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
-/** Reserves a slot for a cart; the capacity check rejects a full slot (repositories mocked). */
+/** Reserves a slot for a cart; enforces capacity and the minimum order value (repositories mocked). */
 class ReservationServiceTest {
 
     private final PickupSlotRepository pickupSlotRepository = mock(PickupSlotRepository.class);
     private final ReservationRepository reservationRepository = mock(ReservationRepository.class);
     private final CartRepository cartRepository = mock(CartRepository.class);
     private final ProductRepository productRepository = mock(ProductRepository.class);
-    private final ReservationService reservationService = new ReservationService(
-            pickupSlotRepository, reservationRepository, cartRepository, productRepository);
+
+    private ReservationService serviceWithMinimum(long minimumOrderCents) {
+        return new ReservationService(pickupSlotRepository, reservationRepository, cartRepository,
+                productRepository, new PriceCalculator(), minimumOrderCents);
+    }
 
     @Test
     void reserves_when_capacity_is_available() {
+        when(productRepository.findById(10L)).thenReturn(Optional.of(product(10L, 500)));
         when(pickupSlotRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(slot(1L, 8)));
         when(reservationRepository.countByPickupSlot_Id(1L)).thenReturn(3L);
-        when(productRepository.findById(10L)).thenReturn(Optional.of(product(10L)));
         when(cartRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
 
-        Reservation reservation = reservationService.reserve(1L, Map.of(10L, 2));
+        Reservation reservation = serviceWithMinimum(0).reserve(1L, Map.of(10L, 2));
 
         assertThat(reservation.slotId()).isEqualTo(1L);
         assertThat(reservation.remainingCapacity()).isEqualTo(4); // 8 - (3 + 1)
@@ -48,10 +53,11 @@ class ReservationServiceTest {
 
     @Test
     void rejects_when_slot_is_full() {
+        when(productRepository.findById(10L)).thenReturn(Optional.of(product(10L, 500)));
         when(pickupSlotRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(slot(1L, 1)));
         when(reservationRepository.countByPickupSlot_Id(1L)).thenReturn(1L);
 
-        assertThatThrownBy(() -> reservationService.reserve(1L, Map.of(10L, 1)))
+        assertThatThrownBy(() -> serviceWithMinimum(0).reserve(1L, Map.of(10L, 1)))
                 .isInstanceOf(SlotFullException.class);
 
         verify(cartRepository, never()).save(any());
@@ -60,20 +66,43 @@ class ReservationServiceTest {
 
     @Test
     void rejects_unknown_slot() {
+        when(productRepository.findById(10L)).thenReturn(Optional.of(product(10L, 500)));
         when(pickupSlotRepository.findByIdForUpdate(99L)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> reservationService.reserve(99L, Map.of(10L, 1)))
+        assertThatThrownBy(() -> serviceWithMinimum(0).reserve(99L, Map.of(10L, 1)))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
     void rejects_unknown_product() {
-        when(pickupSlotRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(slot(1L, 8)));
-        when(reservationRepository.countByPickupSlot_Id(1L)).thenReturn(0L);
         when(productRepository.findById(404L)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> reservationService.reserve(1L, Map.of(404L, 1)))
+        assertThatThrownBy(() -> serviceWithMinimum(0).reserve(1L, Map.of(404L, 1)))
                 .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void rejects_when_total_is_below_minimum() {
+        when(productRepository.findById(10L)).thenReturn(Optional.of(product(10L, 500))); // 500 < 1000
+
+        assertThatThrownBy(() -> serviceWithMinimum(1000).reserve(1L, Map.of(10L, 1)))
+                .isInstanceOf(BelowMinimumOrderException.class);
+
+        verify(pickupSlotRepository, never()).findByIdForUpdate(any());
+        verify(cartRepository, never()).save(any());
+    }
+
+    @Test
+    void reserves_at_exactly_the_minimum() {
+        when(productRepository.findById(10L)).thenReturn(Optional.of(product(10L, 1000))); // 1000 == 1000
+        when(pickupSlotRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(slot(1L, 8)));
+        when(reservationRepository.countByPickupSlot_Id(1L)).thenReturn(0L);
+        when(cartRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+
+        Reservation reservation = serviceWithMinimum(1000).reserve(1L, Map.of(10L, 1));
+
+        assertThat(reservation.slotId()).isEqualTo(1L);
+        verify(reservationRepository).save(any(ReservationEntity.class));
     }
 
     private static PickupSlotEntity slot(Long id, int capacity) {
@@ -85,11 +114,11 @@ class ReservationServiceTest {
         return slot;
     }
 
-    private static ProductEntity product(Long id) {
+    private static ProductEntity product(Long id, long priceCents) {
         ProductEntity product = new ProductEntity();
         product.setId(id);
         product.setName("Testprodukt");
-        product.setPriceCents(199);
+        product.setPriceCents(priceCents);
         return product;
     }
 }

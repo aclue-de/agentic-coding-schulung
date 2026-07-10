@@ -1,5 +1,6 @@
 package de.rewe.marketbasket.api.web;
 
+import de.rewe.marketbasket.core.checkout.BelowMinimumOrderException;
 import de.rewe.marketbasket.core.slot.SlotFullException;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -14,6 +15,13 @@ public class RestExceptionHandler {
     @ExceptionHandler(SlotFullException.class)
     @ResponseStatus(HttpStatus.CONFLICT)
     public String slotFull(SlotFullException exception) {
+        return exception.getMessage();
+    }
+
+    /** The cart total is below the minimum order value — well-formed but not processable. */
+    @ExceptionHandler(BelowMinimumOrderException.class)
+    @ResponseStatus(HttpStatus.UNPROCESSABLE_ENTITY)
+    public String belowMinimum(BelowMinimumOrderException exception) {
         return exception.getMessage();
     }
 

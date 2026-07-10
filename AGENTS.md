@@ -38,5 +38,6 @@ Alle Laufzeitwerte sind per Env-Variable überschreibbar; die Defaults halten de
 | `SPRING_DATASOURCE_PASSWORD` | *(leer)* | DB-Passwort |
 | `SPRING_JPA_HIBERNATE_DDL_AUTO` | `create-drop` | Schema-Strategie |
 | `SPRING_PROFILES_ACTIVE` | *(keins)* | Profil, z. B. `postgres` |
+| `MARKETBASKET_MIN_ORDER_CENTS` | `1000` | Mindestbestellwert in Cent (Grenze inklusive) |
 
 **Frontend** (Vite, `VITE_`-Präfix): `VITE_API_BASE_URL`, `VITE_DEV_PORT`, `VITE_DEV_PROXY_TARGET` — siehe [`frontend/.env.example`](frontend/.env.example).

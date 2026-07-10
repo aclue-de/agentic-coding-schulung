@@ -10,6 +10,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import de.rewe.marketbasket.api.contract.ReservationReply;
 import de.rewe.marketbasket.api.mapper.ReservationContractMapper;
+import de.rewe.marketbasket.core.checkout.BelowMinimumOrderException;
 import de.rewe.marketbasket.core.model.Reservation;
 import de.rewe.marketbasket.core.slot.ReservationService;
 import de.rewe.marketbasket.core.slot.SlotFullException;
@@ -59,5 +60,15 @@ class ReservationControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"slotId\":5,\"items\":[{\"productId\":10,\"quantity\":2}]}"))
                 .andExpect(status().isConflict());
+    }
+
+    @Test
+    void below_minimum_order_returns_422() throws Exception {
+        when(reservationService.reserve(eq(5L), anyMap())).thenThrow(new BelowMinimumOrderException(500, 1000));
+
+        mockMvc.perform(post("/reservations")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"slotId\":5,\"items\":[{\"productId\":10,\"quantity\":1}]}"))
+                .andExpect(status().isUnprocessableEntity());
     }
 }

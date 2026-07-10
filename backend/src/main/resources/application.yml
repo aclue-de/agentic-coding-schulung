@@ -20,3 +20,8 @@ spring:
   h2:
     console:
       enabled: ${SPRING_H2_CONSOLE_ENABLED:true}
+
+# Application-specific business rules (env-overridable).
+marketbasket:
+  # Minimum order value in cents; the boundary is inclusive (>= is allowed).
+  min-order-cents: ${MARKETBASKET_MIN_ORDER_CENTS:1000}
