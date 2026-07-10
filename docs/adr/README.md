@@ -12,6 +12,7 @@ Dieser Ordner hält die Architektur-Entscheidungen von MarketBasket als [MADR](h
 | [0001](0001-backend-stack-java-spring.md) | Backend-Stack: Java 21 + Spring Boot 3.3 + Gradle | accepted |
 | [0002](0002-schichtenarchitektur.md) | Schichtenarchitektur (Backend) & Projektstruktur (Frontend) | accepted |
 | [0003](0003-ort-der-slot-reservierung.md) | Ort der Slot-Reservierung | accepted |
+| [0004](0004-preis-und-steuermodell.md) | Preis- und Steuermodell (Umsatzsteuer) | accepted |
 
 ## Prozess: ADR als Pull Request (= RFC)
 
