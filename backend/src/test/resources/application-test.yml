@@ -1,0 +1,8 @@
+# Test profile (@ActiveProfiles("test")): give each full @SpringBootTest context its OWN in-memory H2.
+# The base application.yml uses one shared named DB (jdbc:h2:mem:marketbasket); with several full contexts
+# and ddl-auto=create-drop that lets one context drop/recreate the tables another context is using.
+# ${random.uuid} is resolved once per property binding -> one private DB per context.
+# LOCK_TIMEOUT is generous so the pessimistic-lock concurrency test never hits H2's 1 s default under load.
+spring:
+  datasource:
+    url: jdbc:h2:mem:mb-${random.uuid};DB_CLOSE_DELAY=-1;LOCK_TIMEOUT=10000
