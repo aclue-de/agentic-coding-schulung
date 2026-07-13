@@ -39,6 +39,18 @@ class PriceCalculatorTest {
     }
 
     @Test
+    void ten_percent_rounds_half_up_per_line() {
+        // 105 * 7 = 735 gross, 10% = 73.5 -> HALF_UP 74 -> 661
+        assertThat(calculator.calculateTotalCents(cartWith(product(105), 7))).isEqualTo(661);
+    }
+
+    @Test
+    void fifteen_percent_rounds_half_up_per_line() {
+        // 10 * 13 = 130 gross, 15% = 19.5 -> HALF_UP 20 -> 110
+        assertThat(calculator.calculateTotalCents(cartWith(product(10), 13))).isEqualTo(110);
+    }
+
+    @Test
     void price_lines_expose_gross_discount_payable_and_vat_rate() {
         ProductEntity p = product(890);
         p.setVatRatePercent(7);
