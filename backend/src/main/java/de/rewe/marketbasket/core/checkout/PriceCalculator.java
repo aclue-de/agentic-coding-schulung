@@ -24,25 +24,27 @@ public class PriceCalculator {
      */
     public long calculateTotalCents(CartEntity cart) {
         double total = 0;
+
         for (CartLineEntity line : cart.getLines()) {
             int quantity = line.getQuantity();
             long unitPrice = line.getProduct().getPriceCents();
-            long lineGross = unitPrice * quantity;
+            long gross = unitPrice * quantity;
 
-            int discountPercent;
+            int rate;
             if (quantity >= 12) {
-                discountPercent = 15;
-            } else if (quantity >= 6) {
-                discountPercent = 10;
+                rate = 15;
+            } else if (quantity >= 5) {
+                rate = 10;
             } else if (quantity >= 3) {
-                discountPercent = 5;
+                rate = 5;
             } else {
-                discountPercent = 0;
+                rate = 0;
             }
 
-            double discount = lineGross * discountPercent / 100.0;
-            total += lineGross - discount;
+            double discount = gross * rate / 100.0;
+            total += gross - discount;
         }
+
         return Math.round(total);
     }
 
