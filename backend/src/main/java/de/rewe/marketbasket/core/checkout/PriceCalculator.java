@@ -2,8 +2,6 @@ package de.rewe.marketbasket.core.checkout;
 
 import de.rewe.marketbasket.data.entity.CartEntity;
 import de.rewe.marketbasket.data.entity.CartLineEntity;
-import java.math.BigDecimal;
-import java.math.RoundingMode;
 import org.springframework.stereotype.Component;
 
 /**
@@ -18,7 +16,7 @@ public class PriceCalculator {
      * commercially rounded (HALF_UP) to whole cents per line.
      */
     public long calculateTotalCents(CartEntity cart) {
-        long total = 0;
+        double total = 0;
         for (CartLineEntity line : cart.getLines()) {
             int quantity = line.getQuantity();
             long unitPrice = line.getProduct().getPriceCents();
@@ -35,15 +33,9 @@ public class PriceCalculator {
                 discountPercent = 0;
             }
 
-            if (discountPercent > 0) {
-                BigDecimal discount = BigDecimal.valueOf(lineGross)
-                        .multiply(BigDecimal.valueOf(discountPercent))
-                        .divide(BigDecimal.valueOf(100), 0, RoundingMode.HALF_UP);
-                total += lineGross - discount.longValue();
-            } else {
-                total += lineGross;
-            }
+            double discount = lineGross * discountPercent / 100.0;
+            total += lineGross - discount;
         }
-        return total;
+        return Math.round(total);
     }
 }
