@@ -116,7 +116,7 @@ components:
           items:
             type: string
           example: [bio]
-        offers:
+        discounts:
           type: array
           items:
             $ref: '#/components/schemas/OfferReply'
