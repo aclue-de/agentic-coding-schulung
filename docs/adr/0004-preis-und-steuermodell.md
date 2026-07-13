@@ -6,7 +6,11 @@ consulted: [Team Katalog, Steuer/Finance, Architektur-Gilde]
 informed: [alle Teams]
 ---
 
-# ADR-0004: Preis- und Steuermodell — Brutto-Preise, Steuersatz als Produktattribut, Beträge zur Quote-Zeit
+# ADR-0004: Preis- und Steuermodell im Checkout
+
+> **ADR = das *Warum* der Entscheidung.** Der detaillierte, testbare **Kontrakt** (QuoteReply-Felder, Rundung
+> je Steuergruppe, Satz-Zuordnung, Akzeptanzkriterien) steht in der Spec
+> [`docs/specs/umsatzsteuer.md`](../specs/umsatzsteuer.md).
 
 ## Kontext und Problemstellung
 

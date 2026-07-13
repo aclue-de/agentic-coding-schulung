@@ -6,7 +6,11 @@ consulted: [Team Checkout, Architektur-Gilde]
 informed: [alle Teams]
 ---
 
-# ADR-0005: Katalog-Query — Offset-Pagination, Filter-/Sort-Kontrakt, teilbarer URL-Zustand
+# ADR-0005: Katalog-Abfrage: Pagination und teilbarer Zustand
+
+> **ADR = das *Warum* der Entscheidung.** Der detaillierte **Kontrakt** (Parameter, Envelope-Felder,
+> Tag-Semantik, Kollation, `size`-Clamp, Fehlercodes) steht in der Spec
+> [`docs/specs/katalog-query.md`](../specs/katalog-query.md).
 
 ## Kontext und Problemstellung
 
@@ -48,7 +52,8 @@ Gewählt:
 - **N+1-frei:** Produkte + Offers per Join/Batch in **einer** Abfrage (= #5 sauber gelöst).
 - **Sortier-Preis = Brutto-`priceCents`** (Basis), nicht der effektive Preis — der Angebotsrabatt ist (noch)
   nicht preiswirksam (Finding F2). Als Folge-Entscheidung markiert.
-- **Ungültige Parameter → 400**; `size` wird auf ein Maximum **geclampt** (auch DoS-Schutz).
+- **`size` wird geclampt** (Erwartbarkeit + DoS-Schutz), **ungültige Parameter → `400`.** Die genauen Werte
+  und Feldnamen (Clamp-Grenze, Parameternamen, Envelope) stehen in der Spec, nicht im ADR.
 
 ## Konsequenzen
 

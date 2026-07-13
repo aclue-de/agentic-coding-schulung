@@ -8,6 +8,10 @@ informed: [alle Teams]
 
 # ADR-0003: Ort der Slot-Reservierung
 
+> **ADR = das *Warum* der Entscheidung.** Der detaillierte, testbare **Kontrakt** (`GET /slots`,
+> `POST /reservations`, Statuscodes, Objektmodell, Race Condition) steht in der Spec
+> [`docs/specs/abholfenster.md`](../specs/abholfenster.md).
+
 ## Kontext und Problemstellung
 
 Feature #1 (Abholfenster-Reservierung) braucht ein Zuhause. Eine Reservierung verknüpft einen

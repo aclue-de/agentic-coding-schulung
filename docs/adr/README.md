@@ -4,6 +4,20 @@ Dieser Ordner hält die Architektur-Entscheidungen von MarketBasket als [MADR](h
 (**M**arkdown **A**rchitectural **D**ecision **R**ecords, v4) fest. Ein **ADR** ist das *Artefakt*
 (eine Entscheidung samt Kontext & Konsequenzen). Der **RFC** ist der *Prozess*, sie im Team zu beschließen.
 
+## ADR vs. Spec — das *Warum* vs. das *Wie*
+
+Wir schneiden die Artefakte bewusst nach Abstraktionsgrad (gängige Best Practice):
+
+- **ADR** = **eine** architektonisch *signifikante* **Entscheidung** und ihr **Warum** (Kontext, Optionen,
+  Konsequenzen) — kurz, ~1 Seite, betrifft Struktur/Qualität/schwer Reversibles. **Keine** Kontrakt- oder
+  Implementierungsdetails.
+- **Spec** (unter [`docs/specs/`](../specs/)) = das **Was & Wie** eines Features: Anforderungen, testbarer
+  **Kontrakt**, Akzeptanzkriterien. Die Spec **referenziert** das/die zugehörige(n) ADR(s), und umgekehrt.
+
+Faustregel: *wo* eine Entscheidung fällt und *warum* → **ADR**; *wie* das Feature dann genau funktioniert →
+**Spec**. Ein Feature kann **mehrere** fokussierte ADRs haben (nicht „ein ADR pro Feature") — aber genau
+**eine** Entscheidung pro ADR.
+
 ## Index
 
 | ADR | Titel | Status |
@@ -12,8 +26,8 @@ Dieser Ordner hält die Architektur-Entscheidungen von MarketBasket als [MADR](h
 | [0001](0001-backend-stack-java-spring.md) | Backend-Stack: Java 21 + Spring Boot 3.3 + Gradle | accepted |
 | [0002](0002-schichtenarchitektur.md) | Schichtenarchitektur (Backend) & Projektstruktur (Frontend) | accepted |
 | [0003](0003-ort-der-slot-reservierung.md) | Ort der Slot-Reservierung | accepted |
-| [0004](0004-preis-und-steuermodell.md) | Preis- und Steuermodell (Umsatzsteuer) | accepted |
-| [0005](0005-katalog-query.md) | Katalog-Query (Filter/Sort/Pagination, URL-Zustand) | accepted |
+| [0004](0004-preis-und-steuermodell.md) | Preis- und Steuermodell im Checkout | accepted |
+| [0005](0005-katalog-query.md) | Katalog-Abfrage: Pagination und teilbarer Zustand | accepted |
 
 ## Prozess: ADR als Pull Request (= RFC)
 
