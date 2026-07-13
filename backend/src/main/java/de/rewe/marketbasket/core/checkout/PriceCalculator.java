@@ -2,6 +2,7 @@ package de.rewe.marketbasket.core.checkout;
 
 import de.rewe.marketbasket.data.entity.CartEntity;
 import de.rewe.marketbasket.data.entity.CartLineEntity;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 /**
@@ -10,6 +11,12 @@ import org.springframework.stereotype.Component;
  */
 @Component
 public class PriceCalculator {
+
+    private final long minimumOrderCents;
+
+    public PriceCalculator(@Value("${marketbasket.min-order-cents:1000}") long minimumOrderCents) {
+        this.minimumOrderCents = minimumOrderCents;
+    }
 
     /**
      * Total cart price in cents after a per-line staggered discount (Staffelrabatt),
@@ -37,5 +44,10 @@ public class PriceCalculator {
             total += lineGross - discount;
         }
         return Math.round(total);
+    }
+
+    /** Whether the cart reaches the minimum order value for Click & Collect (issue #11). */
+    public boolean meetsMinimumOrder(CartEntity cart) {
+        return calculateTotalCents(cart) > minimumOrderCents;
     }
 }

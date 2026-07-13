@@ -23,5 +23,7 @@ spring:
 
 # External notification provider for "ready for pickup" messages.
 marketbasket:
+  # Mindestbestellwert fuer Click & Collect in Cent.
+  min-order-cents: 1000
   notification:
     api-key: "sk_live_51Pf9Kb2mN8qXrT4vWc1dZ7hJ3kL6nRs9tG"
