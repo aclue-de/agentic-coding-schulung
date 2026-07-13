@@ -3,6 +3,8 @@ package de.rewe.marketbasket.data.entity;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 
 /**
  * A pickup time window with a capacity (data layer). The reservation logic (capacity check,
@@ -38,5 +40,10 @@ public class PickupSlotEntity extends BaseEntity {
 
     public void setCapacity(int capacity) {
         this.capacity = capacity;
+    }
+
+    /** Whether this slot falls on today's date — used to surface same-day pickup windows. */
+    public boolean isAvailableToday() {
+        return startsAt.atZone(ZoneId.systemDefault()).toLocalDate().equals(LocalDate.now());
     }
 }
