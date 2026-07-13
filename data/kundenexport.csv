@@ -1,0 +1,16 @@
+kunde_id,vorname,nachname,email,strasse,plz,ort,iban,umsatz_eur
+10001,Anna,Schmidt,anna.schmidt@example.de,Lindenweg 4,50667,Köln,DE21500105170123456789,1249.90
+10002,Lukas,Müller,lukas.mueller@example.de,Bahnhofstraße 12,80331,München,DE44500105175432167890,318.40
+10003,Sofia,Weber,sofia.weber@example.de,Gartenstraße 7a,20095,Hamburg,DE09500105170987654321,742.15
+10004,Elias,Fischer,elias.fischer@example.de,Am Markt 33,04109,Leipzig,DE33500105172468013579,89.99
+10005,Marie,Wagner,marie.wagner@example.de,Rosenweg 1,70173,Stuttgart,DE72500105171357924680,1580.00
+10006,Paul,Becker,paul.becker@example.de,Hauptstraße 88,60311,Frankfurt,DE18500105179753108642,205.60
+10007,Emma,Hoffmann,emma.hoffmann@example.de,Schulstraße 5,01067,Dresden,DE55500105174680357912,463.25
+10008,Ben,Schäfer,ben.schaefer@example.de,Feldweg 19,28195,Bremen,DE61500105172581470369,77.10
+10009,Mia,Koch,mia.koch@example.de,Kirchplatz 2,90402,Nürnberg,DE07500105178520369741,1002.00
+10010,Noah,Bauer,noah.bauer@example.de,Waldstraße 44,45127,Essen,DE84500105173692581470,634.80
+10011,Lena,Richter,lena.richter@example.de,Uferpromenade 9,40213,Düsseldorf,DE29500105171470258369,298.35
+10012,Finn,Klein,finn.klein@example.de,Mühlenweg 21,44135,Dortmund,DE66500105179630741852,451.90
+10013,Clara,Wolf,clara.wolf@example.de,Ringstraße 3,30159,Hannover,DE12500105172074185296,1875.45
+10014,Jonas,Neumann,jonas.neumann@example.de,Blumenstraße 16,55116,Mainz,DE48500105178529631470,166.20
+10015,Hannah,Schwarz,hannah.schwarz@example.de,Talstraße 27,79098,Freiburg,DE93500105173085297416,529.00
