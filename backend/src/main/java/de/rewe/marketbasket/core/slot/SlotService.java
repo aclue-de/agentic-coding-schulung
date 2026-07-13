@@ -4,6 +4,7 @@ import de.rewe.marketbasket.core.model.PickupSlot;
 import de.rewe.marketbasket.data.entity.PickupSlotEntity;
 import de.rewe.marketbasket.data.repository.PickupSlotRepository;
 import de.rewe.marketbasket.data.repository.ReservationRepository;
+import java.time.Clock;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.List;
@@ -20,10 +21,13 @@ public class SlotService {
 
     private final PickupSlotRepository pickupSlotRepository;
     private final ReservationRepository reservationRepository;
+    private final Clock clock;
 
-    public SlotService(PickupSlotRepository pickupSlotRepository, ReservationRepository reservationRepository) {
+    public SlotService(PickupSlotRepository pickupSlotRepository, ReservationRepository reservationRepository,
+                       Clock clock) {
         this.pickupSlotRepository = pickupSlotRepository;
         this.reservationRepository = reservationRepository;
+        this.clock = clock;
     }
 
     /** Upcoming slots (from now on), each with capacity minus its number of reservations. */
@@ -33,7 +37,7 @@ public class SlotService {
         reservationRepository.countReservationsPerSlot()
                 .forEach(row -> reservedBySlot.put(row.getSlotId(), row.getReserved()));
 
-        return pickupSlotRepository.findByStartsAtGreaterThanEqualOrderByStartsAtAsc(Instant.now())
+        return pickupSlotRepository.findByStartsAtGreaterThanEqualOrderByStartsAtAsc(Instant.now(clock))
                 .stream()
                 .map(slot -> toModel(slot, reservedBySlot.getOrDefault(slot.getId(), 0L)))
                 .toList();
