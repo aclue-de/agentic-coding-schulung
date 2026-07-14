@@ -39,24 +39,18 @@ Kontext:       [▁▁]     [▂▂▂]        [▃▃▃▃]       [▅▅▅�
 
 ## Weg B — Orchestrator + frische Sub-Sessions
 
-```
-                       ┌──────────────────────────────┐
-                       │  GitHub-Project-Board (State) │
-                       │  Queue·Testing·Done·Bug·Flaky │
-                       └───────▲───────────────┬───────┘
-                       liest   │               │  schreibt Status
-                               │               ▼
-                        ┌──────┴───────────────────────┐
-                        │      /super-orchestrator      │  ← schlanker Kontext
-                        └───┬───────────────────────┬───┘
-             delegiert je   │                       │   delegiert je
-             Ticket         ▼                       ▼   Bug
-                    ┌───────────────┐        ┌───────────────┐
-                    │  /super-qa    │        │  /super-build │   ← je FRISCHE Session,
-                    │  (findet)     │        │  (fixt, TDD)  │      sauberer Kontext
-                    └──────┬────────┘        └──────┬────────┘
-                           │ neue Bugs → Queue      │ knappes Ergebnis
-                           └────────────► Board ◄───┘
+```mermaid
+flowchart TD
+    board["GitHub-Project-Board (State)<br/>Queue · Testing · Done · Bug · Flaky"]
+    orch["/super-orchestrator<br/>schlanker Kontext"]
+    qa["/super-qa (findet)<br/>frische Session"]
+    build["/super-build (fixt, TDD)<br/>frische Session"]
+    board -- "liest" --> orch
+    orch -- "schreibt Status" --> board
+    orch -- "delegiert je Ticket" --> qa
+    orch -- "delegiert je Bug" --> build
+    qa -- "neue Bugs → Queue" --> board
+    build -- "knappes Ergebnis" --> board
 ```
 
 - **Ablauf:** `/super-orchestrator` liest das Board (breadth-first) und delegiert **jede** Aufgabe an eine

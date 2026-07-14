@@ -23,16 +23,12 @@
 Alle drei haben **exakt denselben App-Code** — der einzige Unterschied ist, was der Agent an Führung
 mitbekommt:
 
-```
-        main  ────────────────┐  (App-Code, gepflanzte Bugs, präparierte Historie)
-          │                   │
-   +Ausstattung          =Kopie, bit-identisch
-          │                   │
-        ready               bare        ← gleicher Code, EINMAL mit, EINMAL ohne Ausstattung
-          │
-   CLAUDE.md aufblähen
-          │
-       bloated                            ← gleiche Ausstattung, nur die CLAUDE.md ist Müll
+```mermaid
+flowchart TD
+    main["main — App-Code, gepflanzte Bugs, präparierte Historie"]
+    main -->|"bit-identische Kopie"| bare["bare — ohne Ausstattung"]
+    main -->|"+ Agenten-Ausstattung"| ready["ready — mit Ausstattung"]
+    ready -->|"CLAUDE.md aufblähen"| bloated["bloated — Ausstattung + aufgeblähte CLAUDE.md"]
 ```
 
 - **`bare`** ist byte-identisch mit `main` (`git diff main bare` ist leer, gleiche Tree-Hashes). Nur die
@@ -44,9 +40,9 @@ mitbekommt:
   Information steht drin, aber in „Abschnitt 22" vergraben — korrekt, aber unauffindbar. Alle anderen
   Ausstattungsdateien sind byte-identisch zu `ready`.
 
-**Im Training (Block 3, Hands-on I):** Die eine Hälfte der Paare arbeitet an Issue #1 auf `bare`, die
+**In der Hands-on-Übung:** Die eine Hälfte der Paare arbeitet an Issue #1 auf `bare`, die
 andere auf `ready`. Nach 25 Minuten Scoreboard-Vergleich, dann Seitenwechsel. `bloated` zeigt der Trainer
-kurz selbst (Block 1): dieselbe Aufgabe, mehr Kontext, schlechteres Ergebnis, höhere Kosten.
+kurz selbst: dieselbe Aufgabe, mehr Kontext, schlechteres Ergebnis, höhere Kosten.
 
 > **Falle beim A/B-Lauf:** GitHub schlägt beim PR immer den Default-Branch `ready` als Basis vor. Die
 > `bare`-Paare **müssen die PR-Basis manuell auf `bare` umstellen**, sonst vergleicht der PR gegen den
@@ -58,7 +54,7 @@ kurz selbst (Block 1): dieselbe Aufgabe, mehr Kontext, schlechteres Ergebnis, h�
 Agenten-Ausstattung und **keine** `claude.yml`. Ihr Wert liegt in der **Git-Historie**: In den Commits von
 `PriceCalculator.java` stecken drei Lügen (siehe [uebungen.md](uebungen.md), #2 und #11) — ein `fix:`, der
 einen Bug einbaut, und ein `style:`, der still das Verhalten ändert. Das ist das Material für die
-Git-Archäologie (Block 2, M3).
+Git-Archäologie.
 
 ## `solution` — die Referenzlösung (spoiler-geschützt)
 
@@ -77,7 +73,7 @@ während der Übung an die Teilnehmer geben** — erst nach der jeweiligen Aufga
 `extended` = `solution` + genau 9 Dateien, **alle neu**, **kein** App-Code-Umbau: die fünf Vertiefungs-Skills
 (`grill`, `handoff`, `super-orchestrator`, `super-qa`, `super-build`), dazu `EXTENDED.md`, `docs/glossar.md`
 und die beiden `docs/vertiefung/`-Texte zum Orchestrator. Der Branch gehört **bewusst nicht** zur
-A/B-Achse — er ist der optionale Fortgeschrittenen-Showcase (Block 6, Ausblick Orchestrierung).
+A/B-Achse — er ist der optionale Fortgeschrittenen-Showcase für den Ausblick Orchestrierung.
 
 ## Warum Branches und nicht Ordner?
 
