@@ -16,6 +16,7 @@ lassen. Kernidee: **delegieren statt füllen** — jede Aufgabe läuft in einer 
 - **Aktualisiere das Board** nach jeder Aufgabe. Halte den **eigenen Kontext schlank** (bei Bedarf `/handoff`).
 - Abbruch, wenn die Bedingung greift (z. B. **„keine Bugs mehr in der Queue"**).
 
+**Loop + Abbruchbedingung** als Klartext-Playbook: [`docs/vertiefung/orchestrator-playbook.md`](../../../docs/vertiefung/orchestrator-playbook.md).
 Der ausführliche Vergleich zu `/goal` steht in [`docs/vertiefung/orchestrator-vs-goal.md`](../../../docs/vertiefung/orchestrator-vs-goal.md).
 
 > Inspiriert von Eric Tech, „Stop Using Claude's /goal Feature" (youtube.com/watch?v=XzlSn1M6WKw).
