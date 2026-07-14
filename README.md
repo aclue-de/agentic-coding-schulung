@@ -24,14 +24,20 @@ gepflanzte Bugs, Fallen und ein Backlog, an dem die Schulungsinhalte hands-on au
 Auf deinem Rechner laufen **genau zwei Dinge**: **Docker** und **Claude Code**.
 Java, Gradle und Node werden **nicht installiert** — sie stecken im Container.
 
-```
-   DEIN RECHNER                          CONTAINER (docker compose)
-   ┌──────────────────┐                  ┌─────────────────────────┐
-   │  Claude Code     │ ──── Befehle ──▶ │  backend   (JDK 21)     │  :8081
-   │  (dein Agent)    │                  │  frontend  (Node 20)    │  :5173
-   │                  │ ◀── Ergebnisse ─ │                         │
-   │  Quellcode ──────┼──── gemountet ──┼──▶ derselbe Code         │
-   └──────────────────┘                  └─────────────────────────┘
+```mermaid
+flowchart LR
+    subgraph host["Dein Rechner"]
+        cc["Claude Code<br/>(dein Agent)"]
+        src["Quellcode"]
+    end
+    subgraph cont["Container — docker compose"]
+        be["backend · JDK 21 · :8081"]
+        fe["frontend · Node 20 · :5173"]
+    end
+    cc -- "Befehle (docker compose exec)" --> be
+    be -- "Ergebnisse" --> cc
+    src -. "gemountet (bind mount)" .-> be
+    src -. "gemountet" .-> fe
 ```
 
 **Der Quellcode liegt auf deinem Rechner** und ist in die Container gemountet. Dein Agent bearbeitet
