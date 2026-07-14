@@ -20,6 +20,13 @@ repositories {
 dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-web'
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    // Serves the live API description generated from the code:
+    //   Swagger UI   -> /api/swagger-ui.html
+    //   OpenAPI JSON -> /api/v3/api-docs
+    // Note: this is what the code ACTUALLY serves. The hand-maintained contract lives in
+    // backend/api/openapi.yaml (API-first) — the two are not automatically in sync.
+    // Version 2.6.x is the line aligned with Spring Boot 3.3.x.
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.6.0'
     implementation 'org.mapstruct:mapstruct:1.6.2'
     annotationProcessor 'org.mapstruct:mapstruct-processor:1.6.2'
     runtimeOnly 'org.postgresql:postgresql'
@@ -35,8 +42,4 @@ tasks.withType(JavaCompile).configureEach {
 
 tasks.named('test') {
     useJUnitPlatform()
-    testLogging {
-        events 'passed', 'skipped', 'failed'
-        exceptionFormat 'full'
-    }
 }
