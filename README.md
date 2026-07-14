@@ -21,9 +21,15 @@ gepflanzte Bugs, Fallen und ein Backlog, an dem die Schulungsinhalte hands-on au
 
 ## Projekt starten
 
+Es gibt **zwei Wege**. Nimm Weg 1 — Weg 2 ist nur für Rechner, auf denen JDK und Node ohnehin liegen.
+
+---
+
+## Weg 1 (Standard): über Docker
+
 ### Voraussetzungen
 
-- **Docker Desktop**
+- **Docker**
 - **Claude Code** (eingerichtet und lauffähig)
 
 **Mehr nicht.** Kein Java, kein Gradle, kein Node auf deinem Rechner — das steckt alles im Container.
@@ -55,26 +61,37 @@ docker compose down               # stoppen
 docker compose down -v            # stoppen + Caches löschen (kompletter Neuanfang)
 ```
 
-> ### ⚠️ Wichtig für die Arbeit mit dem Agenten
-> Auf deinem Rechner ist **kein Java installiert** — alle Build- und Testbefehle laufen deshalb
-> **über den Container**. Wenn der Agent `./gradlew test` direkt auf deinem Rechner versucht,
-> schlägt es fehl. Der richtige Befehl ist immer:
-> ```bash
-> docker compose exec backend ./gradlew test
-> ```
-> Auf den ausgestatteten Branches steht das in der [`AGENTS.md`](AGENTS.md), damit der Agent es von
-> selbst weiß. Ohne diese Datei musst du es ihm sagen.
+---
 
-<details>
-<summary>Alternative: ohne Docker, direkt auf dem Rechner</summary>
+## Weg 2 (Fallback): direkt auf dem Rechner
 
-Dann brauchst du **JDK 21** und **Node 20** lokal (Gradle nicht — der Wrapper lädt es selbst):
+Falls du **JDK 21** und **Node 20** ohnehin installiert hast, geht es auch ohne Docker.
+**Gradle brauchst du nicht** — der Wrapper (`./gradlew`) lädt die passende Version selbst.
 
 ```bash
-cd backend && ./gradlew bootRun          # Backend :8081
-npm --prefix frontend install && npm --prefix frontend run dev   # Frontend :5173
+cd backend && ./gradlew bootRun                    # Backend  :8081
+npm --prefix frontend install                      # nur beim ersten Mal
+npm --prefix frontend run dev                      # Frontend :5173
 ```
-</details>
+
+Tests:
+```bash
+cd backend && ./gradlew test        # Backend
+npm --prefix frontend test          # Frontend
+```
+
+> **Reihenfolge:** erst das Backend starten (bis `Started MarketBasketApplication`), dann das Frontend.
+
+---
+
+## Hinweis für die Arbeit mit dem Agenten
+
+Beide Wege stehen in der [`AGENTS.md`](AGENTS.md) — der Agent nimmt automatisch den passenden.
+Schlägt ein Befehl fehl, weil Java oder Node auf dem Rechner fehlen, ist **Docker der richtige Weg**:
+
+```bash
+docker compose exec backend ./gradlew test
+```
 
 ## Backlog
 
