@@ -7,7 +7,7 @@ Dieser Regelsatz folgt dem offenen [AGENTS.md](https://agents.md)-Standard und g
 - `backend` (Java 21, Spring Boot 3.3): **eine** Spring-Boot-App, drei Layer-Ordner `api → core → data` (Controller → Service → Repository). Abhängigkeiten nur nach unten, **kein Durchgreifen** (`api` sieht `data` nie, per ArchUnit `layeredArchitecture` erzwungen). Der Controller hängt am Service-**Interface** (`CrudService`), nicht an der Impl. Domäne: Produkte, Angebote, Suche, Warenkorb, Preise, Reservierung.
 - Kontrast **innerhalb** der App: Produkt-/Katalog-Code = saubere Referenz; Preis-/Checkout-Code (`PriceCalculator`) = bewusst „Legacy".
 - `frontend` (React 18, TypeScript, Vite): Produktliste, Filter, Checkout.
-- Build: **Gradle** (Single-Project, `./gradlew` im Ordner `backend/`). Persistenz: **H2 in-memory als Default** (kein Profil, kein Docker); PostgreSQL 16 via Profil `postgres`.
+- Build: **Gradle** (Single-Project; der Gradle-Wrapper lädt Gradle selbst). Persistenz: **H2 in-memory** — keine Datenbank nötig, kein Profil. **Laufzeit: Docker Compose** (siehe Befehle unten).
 
 ## Konventionen
 - **Geld:** immer `BigDecimal`, kaufmännische Rundung (`RoundingMode.HALF_UP`) auf 2 Nachkommastellen. **Nie `double`** für Geldbeträge.
@@ -16,12 +16,20 @@ Dieser Regelsatz folgt dem offenen [AGENTS.md](https://agents.md)-Standard und g
 - **API-first:** Neue Endpunkte zuerst in `backend/api/openapi.yaml`, dann implementieren.
 - **Commits:** klein und fokussiert — eine inhaltliche Änderung pro Commit.
 
-## Befehle (Backend-Kommandos im Ordner `backend/`)
-- Build + Test: `./gradlew build`
-- Nur Tests: `./gradlew test`
-- Lokal starten (H2, Standard, kein Docker): `./gradlew bootRun`
-- Mit PostgreSQL: `docker compose up -d postgres` (Repo-Root), dann `./gradlew bootRun --args='--spring.profiles.active=postgres'`
-- Frontend-Devserver (Repo-Root): `npm --prefix frontend run dev`
+## Befehle — **alles läuft über Docker**
+
+> **Wichtig:** Auf dem Rechner ist **kein Java und kein Node installiert**. Ein direkter Aufruf von
+> `./gradlew` oder `npm` schlägt deshalb fehl. **Jeder** Build-, Test- und Start-Befehl geht über
+> `docker compose` (aus dem Repo-Root).
+
+- **App starten:** `docker compose up -d` → Backend `:8081`, Frontend `:5173`
+- **Backend — nur Tests:** `docker compose exec backend ./gradlew test`
+- **Backend — Build + Test:** `docker compose exec backend ./gradlew build`
+- **Frontend — Tests:** `docker compose exec frontend npm test`
+- **Logs:** `docker compose logs -f backend`
+- **Stoppen:** `docker compose down`
+
+Der Quellcode ist in die Container gemountet — Änderungen wirken **sofort**, ohne Rebuild.
 
 ## Konfiguration (Env-Variablen)
 
