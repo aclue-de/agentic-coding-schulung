@@ -13,7 +13,12 @@ Dieser Regelsatz folgt dem offenen [AGENTS.md](https://agents.md)-Standard und g
 - **Geld:** immer `BigDecimal`, kaufmännische Rundung (`RoundingMode.HALF_UP`) auf 2 Nachkommastellen. **Nie `double`** für Geldbeträge.
 - **Java:** Konstruktor-Injection (keine Field-Injection). Wert-/Ergebnisobjekte als `record` (immutable).
 - **Tests:** JUnit 5 + AssertJ. Ein Test beschreibt **genau ein** Verhalten; sprechender Testname.
-- **API-first:** Neue Endpunkte zuerst in `backend/api/openapi.yaml`, dann implementieren.
+- **API-first:** Neue Endpunkte **zuerst** in `backend/api/openapi.yaml` beschreiben, dann implementieren.
+  Es gibt **zwei** OpenAPI-Beschreibungen — nicht verwechseln:
+  - `backend/api/openapi.yaml` = **handgepflegter Contract**, die **Quelle der Wahrheit**.
+  - `/api/v3/api-docs` (Swagger UI: `/api/swagger-ui.html`) = **aus dem Code generiert**, also das, was der Server **tatsächlich** ausliefert.
+
+  Beide werden **nicht** automatisch synchron gehalten.
 - **Commits:** klein und fokussiert — eine inhaltliche Änderung pro Commit.
 
 ## Befehle
