@@ -19,6 +19,41 @@ gepflanzte Bugs, Fallen und ein Backlog, an dem die Schulungsinhalte hands-on au
 | `backend/` | Spring-Boot-App (Java 21): drei Layer-Ordner `api → core → data` (Controller → Service → Repository). Abhängigkeiten nur nach unten, kein Durchgreifen — per ArchUnit erzwungen. Produkt-/Katalog-Code = saubere Referenz, Preis-/Checkout-Code = bewusst Legacy. |
 | `frontend/` | React 18 + TypeScript + Vite: Produktliste, Filter, Checkout |
 
+## Wie das Setup funktioniert (und warum)
+
+Auf deinem Rechner laufen **genau zwei Dinge**: **Docker** und **Claude Code**.
+Java, Gradle und Node werden **nicht installiert** — sie stecken im Container.
+
+```
+   DEIN RECHNER                          CONTAINER (docker compose)
+   ┌──────────────────┐                  ┌─────────────────────────┐
+   │  Claude Code     │ ──── Befehle ──▶ │  backend   (JDK 21)     │  :8081
+   │  (dein Agent)    │                  │  frontend  (Node 20)    │  :5173
+   │                  │ ◀── Ergebnisse ─ │                         │
+   │  Quellcode ──────┼──── gemountet ──┼──▶ derselbe Code         │
+   └──────────────────┘                  └─────────────────────────┘
+```
+
+**Der Quellcode liegt auf deinem Rechner** und ist in die Container gemountet. Dein Agent bearbeitet
+ihn also ganz normal — Änderungen wirken **sofort**, ohne Rebuild.
+
+**Build und Tests laufen im Container**, weil das JDK nur dort existiert. Der Agent ruft sie über
+Docker auf:
+
+```bash
+docker compose exec backend ./gradlew test
+```
+
+> **Das ist der springende Punkt:** Ein direkter Aufruf von `./gradlew` auf deinem Rechner schlägt
+> fehl — dort ist kein Java. Deshalb steht in der [`AGENTS.md`](AGENTS.md), dass Befehle über Docker
+> gehen. Der Agent weiß es damit von selbst und läuft nicht ins Leere.
+
+*(Genau deshalb gibt es hier auch **keinen Devcontainer**: Der würde das JDK an einen Ort legen, an den
+dein Agent — der auf deinem Rechner läuft — nicht herankommt. Er könnte dann Code schreiben, aber
+keine Tests ausführen.)*
+
+---
+
 ## Projekt starten
 
 Es gibt **zwei Wege**. Nimm Weg 1 — Weg 2 ist nur für Rechner, auf denen JDK und Node ohnehin liegen.
@@ -42,9 +77,18 @@ docker compose up -d
 
 - **Backend:** <http://localhost:8081/api/products> → JSON mit Produkten
 - **Frontend:** <http://localhost:5173>
+- **API-Doku (Swagger UI):** <http://localhost:8081/api/swagger-ui.html>
+- **OpenAPI-Spec (generiert):** <http://localhost:8081/api/v3/api-docs>
 
 Der **erste** Start dauert ein paar Minuten (Gradle und die npm-Pakete werden einmalig geladen), danach
 liegen sie in Docker-Volumes und der Start geht schnell.
+
+> **Zwei OpenAPI-Beschreibungen — nicht verwechseln:**
+> - [`backend/api/openapi.yaml`](backend/api/openapi.yaml) ist der **handgepflegte Contract**. Er ist die
+>   Quelle der Wahrheit: **neue Endpunkte werden zuerst dort beschrieben**, dann implementiert (API-first).
+> - `/api/v3/api-docs` ist das, was der **Code tatsächlich ausliefert** — automatisch aus den Controllern erzeugt.
+>
+> Die beiden werden **nicht** automatisch synchron gehalten. Genau deshalb sind sie interessant.
 
 ### Tests
 
