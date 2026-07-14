@@ -66,11 +66,21 @@ Es gibt **zwei Wege**. Nimm Weg 1 — Weg 2 ist nur für Rechner, auf denen JDK 
 
 ### Voraussetzungen
 
-- **Docker**
+- **Docker** — mit **mindestens 4 GB RAM** für die Container (Docker Desktop → Settings → Resources).
+  Backend und Frontend laufen parallel; bei knappem Speicher bricht der Backend-Container beim ersten
+  Build kommentarlos ab (Exit 137).
 - **Claude Code** (eingerichtet und lauffähig)
+- **Node** — nur, falls du die Guardrail-Hooks nutzen willst (`protect-tests`, `secret-scan`). Sie laufen
+  als `node …` auf **deinem Rechner**, nicht im Container. Wer Claude Code per `npm` installiert hat, hat
+  Node ohnehin. **Für die App selbst (bauen/starten/testen) brauchst du kein Node** — das steckt im Container.
 
-**Mehr nicht.** Um die App zu bauen, zu starten und zu testen, brauchst du kein Java, kein Gradle und
-kein Node auf deinem Rechner — das steckt alles im Container.
+Um die App zu bauen, zu starten und zu testen, brauchst du **kein Java und kein Gradle** auf deinem
+Rechner — das steckt alles im Container.
+
+> **Vor der Schulung einmal vorwärmen:** Der erste Start lädt mehrere hundert MB (zwei Images, Gradle,
+> alle Abhängigkeiten). Ohne Netz geht **nichts**. Fahr das Repo einmal auf einem Referenzrechner mit
+> gutem Netz hoch (`docker compose up`), dann liegen die Images lokal und der Schulungstag hängt nicht
+> am WLAN.
 
 ### Starten
 
@@ -83,8 +93,20 @@ docker compose up -d
 - **API-Doku (Swagger UI):** <http://localhost:8081/api/swagger-ui.html>
 - **OpenAPI-Spec (generiert):** <http://localhost:8081/api/v3/api-docs>
 
-Der **erste** Start dauert ein paar Minuten (Gradle und die npm-Pakete werden einmalig geladen), danach
-liegen sie in Docker-Volumes und der Start geht schnell.
+> **Erster Start — bitte kurz Geduld:** Er dauert ein paar Minuten (Gradle und die npm-Pakete werden
+> einmalig geladen), danach liegen sie in Docker-Volumes und der Start geht schnell. **Warte, bis in den
+> Logs `Started MarketBasketApplication` steht**, bevor du die App öffnest:
+> ```bash
+> docker compose logs -f backend
+> ```
+> Öffnest du `:5173` vorher, ist das Frontend zwar schon da, aber der `/api`-Proxy findet das Backend
+> noch nicht → der Katalog bleibt leer. Dann einfach **die Seite neu laden**, sobald das Backend oben ist.
+
+> **Port belegt?** 5173 (Vite) oder 8081 sind evtl. schon in Benutzung. Dann mit anderem Host-Port starten:
+> ```bash
+> FRONTEND_PORT=15173 BACKEND_PORT=18081 docker compose up -d
+> ```
+> (In den Containern bleiben die Ports gleich; nur die Host-Seite ändert sich.)
 
 > **Zwei OpenAPI-Beschreibungen — nicht verwechseln:**
 > - [`backend/api/openapi.yaml`](backend/api/openapi.yaml) ist der **handgepflegte Contract**. Er ist die
