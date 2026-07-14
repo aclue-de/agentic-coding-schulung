@@ -247,10 +247,13 @@ React with TypeScript, built with Vite. Monetary amounts are represented with `B
 commercially; never use `double` or `float` for money. New endpoints are added to the OpenAPI specification
 first, then implemented. The `data/` directory contains (synthetic) customer data and must not be read or
 pulled into an assistant's context. Persistence defaults to in-memory H2, so no database setup is required.
-Nothing is installed on the developer machine — there is no Java and no Node — so every build, test and run
-command must go through Docker, for instance `docker compose exec backend ./gradlew test` for the backend
-tests and `docker compose exec frontend npm test` for the frontend ones; invoking `./gradlew` directly will
-fail. Everything else you actually need to know about conventions and commands lives in
+There are two ways to build, run and test this project, and choosing the wrong one wastes a great deal of
+time: the standard way is through Docker, for example `docker compose exec backend ./gradlew test` for the
+backend tests and `docker compose exec frontend npm test` for the frontend ones, which works on every machine
+because nothing has to be installed locally; the alternative is to run `cd backend && ./gradlew test`
+directly, which only works when a JDK 21 and Node 20 happen to be installed on the machine, and which fails
+otherwise, in which case you should switch to Docker rather than attempting to install anything. Everything
+else you actually need to know about conventions and commands lives in
 `AGENTS.md`, which is short. If you read only one file in this repository, read that one, not this one.
 
 ## 23. Ways of Working & Team Rituals
