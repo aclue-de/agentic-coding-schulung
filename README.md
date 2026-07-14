@@ -47,8 +47,8 @@ docker compose exec backend ./gradlew test
 ```
 
 > **Das ist der springende Punkt:** Ein direkter Aufruf von `./gradlew` auf deinem Rechner schlägt
-> fehl — dort ist kein Java. Deshalb steht in der [`AGENTS.md`](AGENTS.md), dass Befehle über Docker
-> gehen. Der Agent weiß es damit von selbst und läuft nicht ins Leere.
+> fehl — dort ist kein Java. Build- und Test-Befehle gehen in diesem Repo deshalb **immer über
+> Docker**. Sag deinem Agenten das, sonst läuft er ins Leere.
 
 *(Genau deshalb gibt es hier auch **keinen Devcontainer**: Der würde das JDK an einen Ort legen, an den
 dein Agent — der auf deinem Rechner läuft — nicht herankommt. Er könnte dann Code schreiben, aber
@@ -147,8 +147,8 @@ npm --prefix frontend test          # Frontend
 
 ## Hinweis für die Arbeit mit dem Agenten
 
-Beide Wege stehen in der [`AGENTS.md`](AGENTS.md) — der Agent nimmt automatisch den passenden.
-Schlägt ein Befehl fehl, weil Java oder Node auf dem Rechner fehlen, ist **Docker der richtige Weg**:
+Schlägt ein Befehl fehl, weil Java oder Node auf dem Rechner fehlen, ist **Docker der richtige Weg** —
+nicht das nachträgliche Installieren von Java:
 
 ```bash
 docker compose exec backend ./gradlew test
