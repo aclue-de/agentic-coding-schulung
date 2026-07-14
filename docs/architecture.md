@@ -15,9 +15,10 @@ Lebende Architektur-Referenz. Die *Entscheidung* mit Begründung steht in
 
 ### Schichtenregel
 
-```
-api  ──►  core  ──►  data
-(kein Durchgreifen: api ──► data ist verboten)
+```mermaid
+flowchart LR
+    api --> core --> data
+    api -. "verboten: kein Durchgreifen" .-x data
 ```
 
 Die drei Layer-Ordner hängen **nur nach unten** voneinander ab — azyklisch und ohne Durchgreifen:
