@@ -16,20 +16,32 @@ Dieser Regelsatz folgt dem offenen [AGENTS.md](https://agents.md)-Standard und g
 - **API-first:** Neue Endpunkte zuerst in `backend/api/openapi.yaml`, dann implementieren.
 - **Commits:** klein und fokussiert — eine inhaltliche Änderung pro Commit.
 
-## Befehle — **alles läuft über Docker**
+## Befehle
 
-> **Wichtig:** Auf dem Rechner ist **kein Java und kein Node installiert**. Ein direkter Aufruf von
-> `./gradlew` oder `npm` schlägt deshalb fehl. **Jeder** Build-, Test- und Start-Befehl geht über
-> `docker compose` (aus dem Repo-Root).
+Es gibt **zwei Wege**. Nimm **Weg 1 (Docker)** — er läuft auf jeder Maschine gleich.
+Weg 2 funktioniert nur, wenn JDK 21 und Node 20 lokal installiert sind.
+
+### Weg 1 (Standard): über Docker
+> Setzt **nur Docker** voraus — kein Java, kein Node, kein Gradle auf dem Rechner.
 
 - **App starten:** `docker compose up -d` → Backend `:8081`, Frontend `:5173`
 - **Backend — nur Tests:** `docker compose exec backend ./gradlew test`
 - **Backend — Build + Test:** `docker compose exec backend ./gradlew build`
 - **Frontend — Tests:** `docker compose exec frontend npm test`
-- **Logs:** `docker compose logs -f backend`
-- **Stoppen:** `docker compose down`
+- **Logs:** `docker compose logs -f backend` · **Stoppen:** `docker compose down`
 
 Der Quellcode ist in die Container gemountet — Änderungen wirken **sofort**, ohne Rebuild.
+
+### Weg 2 (Fallback): direkt auf dem Rechner
+> Setzt **JDK 21** und **Node 20** voraus. **Gradle wird nicht gebraucht** — der Wrapper lädt es selbst.
+
+- **Backend starten:** `cd backend && ./gradlew bootRun`
+- **Backend — Tests:** `cd backend && ./gradlew test`
+- **Frontend starten:** `npm --prefix frontend run dev`
+- **Frontend — Tests:** `npm --prefix frontend test`
+
+> **Regel:** Schlägt ein Befehl fehl, weil Java oder Node fehlen → **auf Weg 1 (Docker) wechseln**,
+> nicht versuchen, etwas zu installieren.
 
 ## Konfiguration (Env-Variablen)
 
