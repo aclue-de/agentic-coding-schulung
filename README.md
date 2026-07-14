@@ -8,7 +8,8 @@ gepflanzte Bugs, Fallen und ein Backlog, an dem die Schulungsinhalte hands-on au
 
 - **Backend:** Java 21, Spring Boot 3.3, **Gradle** (Single-Project)
 - **Frontend:** React 18 + TypeScript + Vite
-- **Persistenz:** H2 (In-Memory) als Standard fürs lokale Entwickeln; PostgreSQL 16 optional via Docker Compose (Profil `postgres`)
+- **Persistenz:** H2 (In-Memory) — keine Datenbank nötig, keine Einrichtung
+- **Laufzeit:** alles in Docker (`docker compose up`) — nichts wird lokal installiert
 - **Package-Wurzel:** `de.rewe.marketbasket`
 
 ## Aufbau
@@ -21,49 +22,59 @@ gepflanzte Bugs, Fallen und ein Backlog, an dem die Schulungsinhalte hands-on au
 ## Projekt starten
 
 ### Voraussetzungen
-- **JDK 21** (z. B. [Eclipse Temurin](https://adoptium.net/)) — fürs Backend
-- **Node 20+** — fürs Frontend
-- *(optional)* **Docker Desktop** — nur, wenn du statt H2 die echte PostgreSQL nutzen willst
 
-### 1 · Backend (Spring Boot · Port 8081)
+- **Docker Desktop**
+- **Claude Code** (eingerichtet und lauffähig)
 
-Standard-Datenbank ist eine **In-Memory-H2** — kein Docker nötig; beim Start werden ein paar Beispielprodukte angelegt.
+**Mehr nicht.** Kein Java, kein Gradle, kein Node auf deinem Rechner — das steckt alles im Container.
 
-**Terminal:**
-```powershell
-cd backend
-.\gradlew.bat bootRun        # Linux/macOS: ./gradlew bootRun
+### Starten
+
+```bash
+docker compose up -d
 ```
 
-**Oder in IntelliJ IDEA:** den Ordner `backend/` öffnen → `MarketBasketApplication` mit ▶ starten (kein Profil nötig).
+- **Backend:** <http://localhost:8081/api/products> → JSON mit Produkten
+- **Frontend:** <http://localhost:5173>
 
-Fertig, sobald im Log **`Started MarketBasketApplication`** steht. Schnelltest: <http://localhost:8081/api/products> liefert JSON mit Produkten.
+Der **erste** Start dauert ein paar Minuten (Gradle und die npm-Pakete werden einmalig geladen), danach
+liegen sie in Docker-Volumes und der Start geht schnell.
 
-> **Konfiguration:** Alle Werte sind per Env-Variable überschreibbar (Defaults = lokaler H2-Lauf) — Backend-Variablen siehe [AGENTS.md](AGENTS.md), Frontend siehe [frontend/.env.example](frontend/.env.example).
+### Tests
+
+```bash
+docker compose exec backend ./gradlew test     # Backend (JUnit 5 + AssertJ)
+docker compose exec frontend npm test          # Frontend (vitest)
+```
+
+### Nützlich
+
+```bash
+docker compose logs -f backend    # Backend-Logs (bis "Started MarketBasketApplication")
+docker compose down               # stoppen
+docker compose down -v            # stoppen + Caches löschen (kompletter Neuanfang)
+```
+
+> ### ⚠️ Wichtig für die Arbeit mit dem Agenten
+> Auf deinem Rechner ist **kein Java installiert** — alle Build- und Testbefehle laufen deshalb
+> **über den Container**. Wenn der Agent `./gradlew test` direkt auf deinem Rechner versucht,
+> schlägt es fehl. Der richtige Befehl ist immer:
+> ```bash
+> docker compose exec backend ./gradlew test
+> ```
+> Auf den ausgestatteten Branches steht das in der [`AGENTS.md`](AGENTS.md), damit der Agent es von
+> selbst weiß. Ohne diese Datei musst du es ihm sagen.
 
 <details>
-<summary>Variante: mit PostgreSQL statt H2</summary>
+<summary>Alternative: ohne Docker, direkt auf dem Rechner</summary>
 
-```powershell
-docker compose up -d postgres     # im Repo-Root
-cd backend
-.\gradlew.bat bootRun --args='--spring.profiles.active=postgres'
+Dann brauchst du **JDK 21** und **Node 20** lokal (Gradle nicht — der Wrapper lädt es selbst):
+
+```bash
+cd backend && ./gradlew bootRun          # Backend :8081
+npm --prefix frontend install && npm --prefix frontend run dev   # Frontend :5173
 ```
 </details>
-
-### 2 · Frontend (React/Vite · Port 5173)
-
-```powershell
-cd frontend
-npm install        # nur beim ersten Mal
-npm run dev
-```
-
-Öffnet auf <http://localhost:5173> und leitet `/api` automatisch an das Backend (:8081) weiter.
-
-### Reihenfolge
-
-Erst das **Backend** starten (bis `Started MarketBasketApplication`), dann das **Frontend** — sonst zeigt die Seite kurz „Produkte konnten nicht geladen werden".
 
 ## Backlog
 

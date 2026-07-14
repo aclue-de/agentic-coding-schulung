@@ -1,32 +1,51 @@
-# MarketBasket — lokale Infrastruktur.
-# PostgreSQL läuft sofort. Die Service-Blöcke sind vorbereitet und starten,
-# sobald der Anwendungscode + Dockerfiles gebaut sind (siehe Bau-Checkliste).
-services:
-  postgres:
-    image: postgres:16
-    environment:
-      POSTGRES_USER: marketbasket
-      POSTGRES_PASSWORD: marketbasket
-      POSTGRES_DB: marketbasket
-    ports:
-      - "5432:5432"
-    volumes:
-      - pgdata:/var/lib/postgresql/data
-      # Seed-SQL wird beim Code-Bau ergänzt (genug Produkte/Offers für die N+1-Übung):
-      - ./backend/src/main/resources/db/seed:/docker-entrypoint-initdb.d:ro
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U marketbasket"]
-      interval: 5s
-      timeout: 3s
-      retries: 10
+# MarketBasket — die komplette Entwicklungsumgebung.
+#
+# Du brauchst NUR Docker. Kein Java, kein Gradle, kein Node auf deinem Rechner.
+#
+#   docker compose up -d                          -> Backend :8081, Frontend :5173
+#   docker compose exec backend ./gradlew test    -> Backend-Tests (JUnit)
+#   docker compose exec frontend npm test         -> Frontend-Tests (vitest)
+#   docker compose logs -f backend                -> Backend-Logs
+#   docker compose down                           -> stoppen   (down -v = auch Caches loeschen)
+#
+# Der Quellcode liegt auf deinem Rechner und ist in die Container gemountet:
+# Aenderungen (auch die deines Agenten) wirken sofort.
 
-  # --- Aktiv nach dem Code-Bau (Dockerfile fürs Backend) ---
-  # backend:
-  #   build: ./backend
-  #   depends_on: { postgres: { condition: service_healthy } }
-  #   environment:
-  #     SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/marketbasket
-  #   ports: ["8081:8081"]
+services:
+  backend:
+    image: eclipse-temurin:21-jdk
+    working_dir: /app
+    # Der Gradle-Wrapper laedt Gradle 8.10.2 beim ersten Start selbst herunter (danach gecacht).
+    command: ["./gradlew", "bootRun"]
+    volumes:
+      - ./backend:/app
+      - gradle-cache:/root/.gradle
+    ports:
+      - "8081:8081"
+
+  frontend:
+    image: node:20
+    working_dir: /app
+    # npm ci nur beim ersten Start; danach liegt node_modules im Volume.
+    # --host 0.0.0.0, damit Vite aus dem Container heraus erreichbar ist.
+    command: sh -c "[ -d node_modules/react ] || npm ci; npm run dev -- --host 0.0.0.0"
+    volumes:
+      - ./frontend:/app
+      - frontend-node-modules:/app/node_modules
+    environment:
+      # Im Compose-Netz heisst das Backend "backend" — nicht "localhost".
+      VITE_DEV_PROXY_TARGET: http://backend:8081
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
 
 volumes:
-  pgdata:
+  gradle-cache:
+  frontend-node-modules:
+
+# --- PostgreSQL: bewusst NICHT enthalten -------------------------------------
+# Das Backend laeuft mit H2 in-memory (Default) — im Training wird Postgres nie gebraucht.
+# Achtung, falls jemand das Profil `postgres` doch aktiviert: `LocalSeed` ist mit
+# @Profile("!postgres") annotiert und laeuft dort NICHT — die Datenbank waere LEER
+# (0 Produkte), der Katalog bliebe leer und die N+1-Uebung (#5) funktioniert nicht.
