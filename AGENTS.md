@@ -33,20 +33,41 @@ Weg 2 funktioniert nur, wenn JDK 21 und Node 20 lokal installiert sind.
 - **Backend — nur Tests:** `docker compose exec backend ./gradlew test`
 - **Backend — Build + Test:** `docker compose exec backend ./gradlew build`
 - **Frontend — Tests:** `docker compose exec frontend npm test`
+- **Backend neu starten:** `docker compose restart backend`
 - **Logs:** `docker compose logs -f backend` · **Stoppen:** `docker compose down`
 
-Der Quellcode ist in die Container gemountet — Änderungen wirken **sofort**, ohne Rebuild.
+Der Quellcode ist in die Container gemountet, ein Image-Rebuild ist nie nötig. Ob eine Änderung
+**wirkt**, hängt aber am Prozess:
+
+- **Frontend:** Vite lädt automatisch neu — nichts zu tun.
+- **Backend:** `bootRun` kompiliert **nur einmal, beim Start**. Nach jeder Änderung an Java-Code
+  oder `build.gradle` → **`docker compose restart backend`**. Sonst läuft weiter der alte Stand,
+  und du debuggst einen Fix, der längst richtig ist.
+- **Tests brauchen keinen Neustart** — `./gradlew test` und `npm test` kompilieren immer frisch.
 
 ### Weg 2 (Fallback): direkt auf dem Rechner
 > Setzt **JDK 21** und **Node 20** voraus. **Gradle wird nicht gebraucht** — der Wrapper lädt es selbst.
 
 - **Backend starten:** `cd backend && ./gradlew bootRun`
 - **Backend — Tests:** `cd backend && ./gradlew test`
+- **Frontend — einmalig installieren:** `npm --prefix frontend install`
 - **Frontend starten:** `npm --prefix frontend run dev`
 - **Frontend — Tests:** `npm --prefix frontend test`
 
 > **Regel:** Schlägt ein Befehl fehl, weil Java oder Node fehlen → **auf Weg 1 (Docker) wechseln**,
 > nicht versuchen, etwas zu installieren.
+
+## Guardrails
+
+`.claude/hooks/` enthält zwei Hooks, die bei jedem `Edit`/`Write` laufen:
+
+- **`protect-tests`** — verweigert Änderungen an **bestehenden** Tests. Repariere den Produktivcode,
+  nicht den Test. Einen **neuen** Test anzulegen ist erlaubt (der „Rot"-Schritt von TDD).
+- **`secret-scan`** — schlägt an, wenn ein Secret in den Code wandert.
+
+> **Voraussetzung:** Diese Hooks laufen als `node …` **auf dem Rechner**, nicht im Container — sie
+> brauchen also ein `node` im PATH. Ohne Node melden sie bei jedem Edit einen Fehler und die
+> Guardrails greifen nicht. (Für die App selbst brauchst du weiterhin kein Node — nur für die Hooks.)
 
 ## Konfiguration (Env-Variablen)
 
