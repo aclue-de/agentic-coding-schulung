@@ -246,8 +246,11 @@ into three layer packages, `api → core → data`, with dependencies pointing o
 React with TypeScript, built with Vite. Monetary amounts are represented with `BigDecimal` and rounded
 commercially; never use `double` or `float` for money. New endpoints are added to the OpenAPI specification
 first, then implemented. The `data/` directory contains (synthetic) customer data and must not be read or
-pulled into an assistant's context. Persistence defaults to in-memory H2 with no Docker required; PostgreSQL
-is available via a profile. Everything else you actually need to know about conventions and commands lives in
+pulled into an assistant's context. Persistence defaults to in-memory H2, so no database setup is required.
+Nothing is installed on the developer machine — there is no Java and no Node — so every build, test and run
+command must go through Docker, for instance `docker compose exec backend ./gradlew test` for the backend
+tests and `docker compose exec frontend npm test` for the frontend ones; invoking `./gradlew` directly will
+fail. Everything else you actually need to know about conventions and commands lives in
 `AGENTS.md`, which is short. If you read only one file in this repository, read that one, not this one.
 
 ## 23. Ways of Working & Team Rituals
