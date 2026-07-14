@@ -27,7 +27,9 @@ services:
       - ./backend:/app
       - gradle-cache:/root/.gradle
     ports:
-      - "8081:8081"
+      # Host-Port ist ueberschreibbar, falls 8081 belegt ist: BACKEND_PORT=18081 docker compose up
+      # (oder in eine .env schreiben). Im Container bleibt es immer 8081.
+      - "${BACKEND_PORT:-8081}:8081"
 
   frontend:
     image: node:20
@@ -51,8 +53,14 @@ services:
       # Node) behaelt den schnellen nativen Watcher.
       VITE_USE_POLLING: "true"
     ports:
-      - "5173:5173"
+      # 5173 ist der Vite-Default und oft schon durch ein lokales Vite belegt. Ueberschreibbar:
+      # FRONTEND_PORT=15173 docker compose up. Im Container bleibt es immer 5173.
+      - "${FRONTEND_PORT:-5173}:5173"
     depends_on:
+      # Startet das Backend ZUERST. Aber Achtung: das steuert nur die Reihenfolge, nicht die
+      # Bereitschaft. Der erste Backend-Start dauert Minuten (Gradle + Compile) — bis dahin liefert
+      # der /api-Proxy Fehler. Faustregel: warten, bis in den Backend-Logs "Started
+      # MarketBasketApplication" steht, dann die Seite neu laden. (Siehe README, Abschnitt Erststart.)
       - backend
 
 volumes:
