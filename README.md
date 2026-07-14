@@ -64,7 +64,8 @@ keine Tests ausführen.)*
 
 ## Projekt starten
 
-Es gibt **zwei Wege**. Nimm Weg 1 — Weg 2 ist nur für Rechner, auf denen JDK und Node ohnehin liegen.
+Standardweg ist **Docker** (Weg 1). **Weg 2** startet die App direkt auf dem Rechner und lohnt nur,
+wenn JDK 21 und Node 20 dort ohnehin installiert sind.
 
 ---
 
