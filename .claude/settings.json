@@ -1,6 +1,7 @@
 {
   "permissions": {
     "allow": [
+      "Bash(docker compose:*)",
       "Bash(./gradlew:*)",
       "Bash(npm --prefix frontend:*)",
       "Read(./**)"
