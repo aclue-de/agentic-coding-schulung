@@ -35,7 +35,9 @@ Java, Gradle und Node werden **nicht installiert** — sie stecken im Container.
 ```
 
 **Der Quellcode liegt auf deinem Rechner** und ist in die Container gemountet. Dein Agent bearbeitet
-ihn also ganz normal — Änderungen wirken **sofort**, ohne Rebuild.
+ihn also ganz normal, ohne Rebuild des Images — der Container **sieht** jede Änderung sofort.
+Ob sie auch **wirkt**, hängt vom Prozess ab (Frontend: ja; Backend: erst nach Neustart —
+[siehe unten](#️-nach-code-änderungen)).
 
 **Build und Tests laufen im Container**, weil das JDK nur dort existiert. Der Agent ruft sie über
 Docker auf:
@@ -45,8 +47,8 @@ docker compose exec backend ./gradlew test
 ```
 
 > **Das ist der springende Punkt:** Ein direkter Aufruf von `./gradlew` auf deinem Rechner schlägt
-> fehl — dort ist kein Java. Deshalb steht in der [`AGENTS.md`](AGENTS.md), dass Befehle über Docker
-> gehen. Der Agent weiß es damit von selbst und läuft nicht ins Leere.
+> fehl — dort ist kein Java. Build- und Test-Befehle gehen in diesem Repo deshalb **immer über
+> Docker**. Sag deinem Agenten das, sonst läuft er ins Leere.
 
 *(Genau deshalb gibt es hier auch **keinen Devcontainer**: Der würde das JDK an einen Ort legen, an den
 dein Agent — der auf deinem Rechner läuft — nicht herankommt. Er könnte dann Code schreiben, aber
@@ -67,7 +69,8 @@ Es gibt **zwei Wege**. Nimm Weg 1 — Weg 2 ist nur für Rechner, auf denen JDK 
 - **Docker**
 - **Claude Code** (eingerichtet und lauffähig)
 
-**Mehr nicht.** Kein Java, kein Gradle, kein Node auf deinem Rechner — das steckt alles im Container.
+**Mehr nicht.** Um die App zu bauen, zu starten und zu testen, brauchst du kein Java, kein Gradle und
+kein Node auf deinem Rechner — das steckt alles im Container.
 
 ### Starten
 
@@ -97,10 +100,24 @@ docker compose exec backend ./gradlew test     # Backend (JUnit 5 + AssertJ)
 docker compose exec frontend npm test          # Frontend (vitest)
 ```
 
+### ⚠️ Nach Code-Änderungen
+
+| Was du geändert hast | Was zu tun ist |
+|---|---|
+| **Frontend** (React/TS) | **nichts** — Vite lädt automatisch neu (Hot Reload) |
+| **Backend** (Java) | **`docker compose restart backend`** |
+| **`build.gradle`** (neue Dependency) | **`docker compose restart backend`** |
+
+> Der laufende `bootRun`-Prozess übernimmt Java- und Dependency-Änderungen **nicht** von selbst —
+> er muss neu starten. Das ist der häufigste Stolperstein („ich hab's geändert, aber nichts passiert").
+>
+> **Tests brauchen keinen Neustart:** `docker compose exec backend ./gradlew test` kompiliert **immer frisch**.
+
 ### Nützlich
 
 ```bash
 docker compose logs -f backend    # Backend-Logs (bis "Started MarketBasketApplication")
+docker compose restart backend    # nach Backend-Änderungen
 docker compose down               # stoppen
 docker compose down -v            # stoppen + Caches löschen (kompletter Neuanfang)
 ```
@@ -130,8 +147,8 @@ npm --prefix frontend test          # Frontend
 
 ## Hinweis für die Arbeit mit dem Agenten
 
-Beide Wege stehen in der [`AGENTS.md`](AGENTS.md) — der Agent nimmt automatisch den passenden.
-Schlägt ein Befehl fehl, weil Java oder Node auf dem Rechner fehlen, ist **Docker der richtige Weg**:
+Schlägt ein Befehl fehl, weil Java oder Node auf dem Rechner fehlen, ist **Docker der richtige Weg** —
+nicht das nachträgliche Installieren von Java:
 
 ```bash
 docker compose exec backend ./gradlew test
@@ -149,7 +166,7 @@ Prozess (ADR als Pull Request = RFC) in [`docs/adr/README.md`](docs/adr/README.m
 
 ## Status
 
-**Lokal lauffähig:** Backend (Spring Boot, H2) + Frontend (React) starten und zeigen den Produktkatalog.
-Umgesetzt: Schichtenarchitektur (`api → core → data`), `Product`-Feature über alle Layer, ArchUnit-Test,
-Frontend-Gerüst (feature-based, TanStack Query).
-Offen: weitere Features, die gepflanzten Bugs/Fallen, echte Seed-Daten, CI und die `.claude/`-Ausstattung.
+**Lauffähig:** Backend (Spring Boot, H2) + Frontend (React) starten über `docker compose up -d` und
+zeigen den Produktkatalog. Umgesetzt: Schichtenarchitektur (`api → core → data`) mit ArchUnit-Test,
+Katalog, Suche, Angebote, Abholslots, Checkout; Frontend feature-based mit TanStack Query;
+Seed-Daten (~500 Produkte, In-Memory); Tests für Backend (JUnit 5) und Frontend (vitest); CI.
