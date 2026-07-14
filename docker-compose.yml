@@ -6,10 +6,16 @@
 #   docker compose exec backend ./gradlew test    -> Backend-Tests (JUnit)
 #   docker compose exec frontend npm test         -> Frontend-Tests (vitest)
 #   docker compose logs -f backend                -> Backend-Logs
+#   docker compose restart backend                -> nach JEDER Backend-Aenderung noetig (siehe unten)
 #   docker compose down                           -> stoppen   (down -v = auch Caches loeschen)
 #
-# Der Quellcode liegt auf deinem Rechner und ist in die Container gemountet:
-# Aenderungen (auch die deines Agenten) wirken sofort.
+# Der Quellcode liegt auf deinem Rechner und ist in die Container gemountet — der Container SIEHT
+# jede Aenderung sofort. Ob sie auch WIRKT, haengt am Prozess:
+#
+#   Frontend   Vite laedt automatisch neu (Hot Reload).      -> nichts zu tun
+#   Backend    `bootRun` kompiliert nur EINMAL, beim Start.  -> `docker compose restart backend`
+#
+# Tests brauchen nie einen Neustart: `./gradlew test` und `npm test` kompilieren immer frisch.
 
 services:
   backend:
@@ -26,15 +32,24 @@ services:
   frontend:
     image: node:20
     working_dir: /app
-    # npm ci nur beim ersten Start; danach liegt node_modules im Volume.
-    # --host 0.0.0.0, damit Vite aus dem Container heraus erreichbar ist.
-    command: sh -c "[ -d node_modules/react ] || npm ci; npm run dev -- --host 0.0.0.0"
+    # node_modules liegt in einem benannten Volume (schneller Start) — das ueberlebt aber einen
+    # BRANCH-WECHSEL. Deshalb nicht fragen "ist irgendwas installiert?", sondern: passt das
+    # Installierte zum Lockfile DIESES Branches? Sonst fehlen z. B. auf `solution` die Test-Pakete
+    # und Vite kann die vite.config.ts nicht laden.
+    # `&&` statt `;`: schlaegt `npm ci` fehl, startet der Dev-Server gar nicht erst — man sieht den
+    # echten Fehler statt einer Folgefehlermeldung.
+    command: sh -c 'if ! cmp -s package-lock.json node_modules/.installed-from-lock; then echo "[frontend] Lockfile passt nicht zum Volume -> npm ci"; npm ci && cp package-lock.json node_modules/.installed-from-lock; fi && npm run dev -- --host 0.0.0.0'
     volumes:
       - ./frontend:/app
       - frontend-node-modules:/app/node_modules
     environment:
       # Im Compose-Netz heisst das Backend "backend" — nicht "localhost".
       VITE_DEV_PROXY_TARGET: http://backend:8081
+      # Bind-Mounts von Windows/macOS reichen KEINE Datei-Events (inotify) in den Linux-Container.
+      # Ohne Polling wuerde Vite die Aenderungen deines Agenten schlicht nicht bemerken — kein Hot
+      # Reload, der Browser zeigt weiter den alten Stand. Nur im Container gesetzt; Weg 2 (lokales
+      # Node) behaelt den schnellen nativen Watcher.
+      VITE_USE_POLLING: "true"
     ports:
       - "5173:5173"
     depends_on:

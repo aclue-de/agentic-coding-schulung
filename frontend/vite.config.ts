@@ -13,6 +13,10 @@ export default defineConfig(({ mode }) => {
     },
     server: {
       port: Number(env.VITE_DEV_PORT) || 5173,
+      // Source bind-mounted from a Windows/macOS host delivers no inotify events into the Linux
+      // container, so the native watcher never fires and hot reload silently does nothing.
+      // docker-compose.yml sets VITE_USE_POLLING=true; a local run keeps the fast native watcher.
+      watch: env.VITE_USE_POLLING === 'true' ? { usePolling: true, interval: 300 } : undefined,
       proxy: {
         '/api': env.VITE_DEV_PROXY_TARGET || 'http://localhost:8081',
       },

@@ -37,4 +37,10 @@ jobs:
         with:
           node-version: '20'
       - run: npm ci
-      - run: npm run build
+      # `npm run build` (tsc + vite build) prüft nur Typen und Bündelung — ein fehlschlagender
+      # vitest-Test bliebe dabei unsichtbar. Ohne diesen Schritt gäbe es den äußeren Guardrail
+      # nur für Java, nicht für React.
+      - name: Test
+        run: npm test
+      - name: Build
+        run: npm run build
