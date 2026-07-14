@@ -1,9 +1,8 @@
 # Branches — was liegt wo und wozu
 
-> Dieses Repo hat **sechs Branches**. Sie sind kein Wildwuchs, sondern eine Versuchsanordnung:
-> derselbe App-Code in unterschiedlicher „Agenten-Ausstattung", plus eine Referenzlösung.
-> Diese Seite sagt, was faktisch auf jedem Branch liegt und wann er im Training benutzt wird.
-> Alle Aussagen sind gegen `git diff --name-only` geprüft, nicht geschätzt.
+> Dieses Repo hat **sechs Branches**: derselbe App-Code in unterschiedlicher Agenten-Ausstattung, plus
+> eine Referenzlösung. Diese Seite sagt, was auf jedem Branch liegt und wann er im Training benutzt wird.
+> Alle Aussagen sind gegen `git diff --name-only` geprüft.
 
 ## Auf einen Blick
 
@@ -21,8 +20,8 @@
 
 ## Die A/B-Achse: `bare` ↔ `ready` ↔ `bloated`
 
-Das ist das didaktische Herzstück. Alle drei haben **exakt denselben App-Code** — der einzige
-Unterschied ist, was der Agent an Führung mitbekommt:
+Alle drei haben **exakt denselben App-Code** — der einzige Unterschied ist, was der Agent an Führung
+mitbekommt:
 
 ```
         main  ────────────────┐  (App-Code, gepflanzte Bugs, präparierte Historie)
@@ -80,9 +79,8 @@ während der Übung an die Teilnehmer geben** — erst nach der jeweiligen Aufga
 und die beiden `docs/vertiefung/`-Texte zum Orchestrator. Der Branch gehört **bewusst nicht** zur
 A/B-Achse — er ist der optionale Fortgeschrittenen-Showcase (Block 6, Ausblick Orchestrierung).
 
-## Warum das als Branches und nicht als Ordner?
+## Warum Branches und nicht Ordner?
 
-Weil der Vergleich nur trägt, wenn der Agent **denselben Code** sieht und sich **nur die Ausstattung**
-ändert. Ein Ordner-Split würde den Kontext des Agenten verwässern; ein Branch-Wechsel tauscht die
-Ausstattung sauber aus, ohne eine Zeile App-Code anzufassen. Genau diese Invariante — „gleicher Code,
-andere Ausstattung" — ist die Aussage des Tages.
+Der Vergleich trägt nur, wenn der Agent **denselben Code** sieht und sich **nur die Ausstattung** ändert.
+Ein Branch-Wechsel tauscht die Ausstattung aus, ohne eine Zeile App-Code anzufassen; ein Ordner läge im
+selben Arbeitsbaum und würde im Kontext des Agenten mit auftauchen.
