@@ -1,5 +1,11 @@
-# Zeilenenden plattformübergreifend auf LF normalisieren (Repo läuft auch in Linux-Devcontainern)
+# Zeilenenden plattformübergreifend auf LF normalisieren (der Linux-Container braucht LF, sonst
+# scheitert z. B. ./gradlew mit "bad interpreter").
 * text=auto eol=lf
+
+# Windows-Batchdateien brauchen CRLF (cmd.exe kann bei reinem LF an Labels/goto stolpern).
+# Betrifft nur Weg 2 (natives Windows ohne Docker); im Container irrelevant.
+*.bat text eol=crlf
+*.cmd text eol=crlf
 
 # Binärdateien nicht anfassen
 *.png binary
