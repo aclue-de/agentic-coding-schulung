@@ -1,0 +1,50 @@
+name: Claude Agent
+
+# Interaktiver Claude-Code-Agent: reagiert auf "@claude" in Issues und Pull-Request-Kommentaren.
+# Anwendungsfälle: aus einem Issue einen PR machen, Fragen zum Code beantworten, kleine Änderungen umsetzen.
+# Ergänzt claude-review.yml (automatischer PR-Review) um den MENSCH-getriggerten Weg.
+#
+# Voraussetzungen:
+#   - Repository-Secret ANTHROPIC_API_KEY (Settings → Secrets and variables → Actions)
+#   - GitHub-App "Claude" installiert — am einfachsten via /install-github-app im Claude-Code-Terminal
+#   - Repo-Admin-Rechte für App-Installation und Secret
+# Der Agent folgt automatisch CLAUDE.md / AGENTS.md und den Konventionen im Repo.
+
+on:
+  issue_comment:
+    types: [created]
+  pull_request_review_comment:
+    types: [created]
+  pull_request_review:
+    types: [submitted]
+  issues:
+    types: [opened, assigned]
+
+jobs:
+  claude:
+    # Nur laufen, wenn "@claude" erwähnt wird — spart API-Kosten und vermeidet Rauschen.
+    if: |
+      (github.event_name == 'issue_comment' && contains(github.event.comment.body, '@claude')) ||
+      (github.event_name == 'pull_request_review_comment' && contains(github.event.comment.body, '@claude')) ||
+      (github.event_name == 'pull_request_review' && contains(github.event.review.body, '@claude')) ||
+      (github.event_name == 'issues' && (contains(github.event.issue.body, '@claude') || contains(github.event.issue.title, '@claude')))
+    name: Claude Agent (@claude)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write         # Dateien ändern / Branch pushen
+      pull-requests: write     # PRs erstellen und kommentieren
+      issues: write            # auf Issues antworten
+      id-token: write          # OIDC (für spätere Cloud-Provider-Anbindung)
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Claude Code
+        uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          # Modus wird automatisch erkannt (interaktiv bei @claude-Erwähnung).
+          # Begrenzung der Iterationen als Kosten-/Sicherheitsnetz.
+          claude_args: "--max-turns 15"
