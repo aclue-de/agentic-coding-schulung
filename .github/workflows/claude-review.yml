@@ -1,0 +1,31 @@
+name: Claude Review
+
+# Agent-gestütztes PR-Review als VORFILTER (nicht als Ersatz für den menschlichen Review, D10).
+# Braucht das Repository-Secret ANTHROPIC_API_KEY (Settings → Secrets and variables → Actions).
+# Der Agent kommentiert nur — Merge-Entscheidung bleibt beim Menschen.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  review:
+    name: Agent-Review (Vorfilter)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Claude Code Review
+        uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: >
+            Reviewe den Diff dieses Pull Requests gegen die MarketBasket-Team-Review-Checkliste:
+            Korrektheit, Schichtenarchitektur (api → core → data, kein Durchgreifen),
+            Sicherheit (SQL-Injection, hartkodierte Secrets, Prompt-Injection, Datenabfluss),
+            Testqualität (ein Verhalten pro Test, Grenzfälle), API-Contract (openapi.yaml aktuell?)
+            und die Konventionen aus AGENTS.md. Nur kommentieren, nichts ändern — der Mensch entscheidet.
