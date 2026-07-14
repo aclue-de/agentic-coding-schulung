@@ -92,48 +92,34 @@ MarketBasket bringt die **Voraussetzungen** für Weg B bereits mit:
 Konkreter Einstieg: Board anlegen, Issue **#2 (Rundung)** und **#5 (N+1)** in die Queue, `/super-orchestrator`
 starten und den beiden Wegen beim Abarbeiten zusehen — Weg A einmal „am Stück", Weg B über frische Sessions.
 
-## Konkret starten: `orchestrate.sh`
+## Konkret starten: das Playbook
 
-Das Muster als lauffähiges Minimalbeispiel liegt in [`orchestrate.sh`](orchestrate.sh): eine Schleife startet
-**frische `claude -p`-Sessions**, **bis eine logische Bedingung erfüllt** ist.
+Das ganze Muster steckt in **einer Markdown-Datei** — [`orchestrator-playbook.md`](orchestrator-playbook.md).
+Kein Shell-Skript nötig: der Orchestrator läuft in **einer** Session und delegiert jede Runde an eine
+**frische Sub-Session** (Task-Tool). Die logische Bedingung steht als Klartext im Playbook und wird vom
+Agenten geprüft — **objektiv geerdet** am Board (`gh`) und an `./gradlew test`.
 
-```bash
-until <BEDINGUNG erfüllt>; do
-  claude -p "<Auftrag>" --allowedTools "Read,Grep,Glob,Edit" --permission-mode acceptEdits --max-turns 20
-done
-```
+**Ausführen — drei Wege:**
 
-**Start (aus dem Repo-Root):**
-
-```bash
-bash docs/vertiefung/orchestrate.sh write-test   # bis der neue Test existiert & kompiliert
-bash docs/vertiefung/orchestrate.sh build        # bis ./gradlew build gruen ist
-bash docs/vertiefung/orchestrate.sh debug        # bis der Ziel-Test gruen ist
-bash docs/vertiefung/orchestrate.sh verdict      # bis das Agenten-Urteil "done" ist
-```
-
-**Zwei Arten, die Bedingung auszudrücken:**
-
-- **Objektiv (empfohlen):** der Exit-Code eines Kommandos. `./gradlew test` liefert `0` ⇢ Bedingung erfüllt.
+- **Interaktiv:** in einer Claude-Code-Session `/super-orchestrator` tippen.
+- **Headless (ganzes Playbook als Prompt):**
   ```bash
-  cond_debug () { ( cd backend && ./gradlew test --tests '*PriceCalculatorTest*' ); }
-  until cond_debug; do claude -p "Behebe den Produktivcode, Tests sind Vertrag." ...; done
+  claude -p "$(cat docs/vertiefung/orchestrator-playbook.md)" \
+    --allowedTools "Task,Read,Grep,Glob,Edit,Bash(gh *),Bash(./gradlew *)" \
+    --permission-mode acceptEdits --max-turns 200 --max-budget-usd 10.00
   ```
-- **Agenten-Urteil (beliebige Logik):** der Agent liefert via `--json-schema` ein Bool, das `jq` prüft:
+- **Einzelne Aufgabe** (Test schreiben / builden / debuggen) — die Bedingung direkt in den Prompt, der Agent
+  prüft sie selbst per `./gradlew`:
   ```bash
-  out=$(claude -p "Alle Kriterien fuer #2 erfuellt UND Tests gruen UND openapi.yaml konsistent?" \
-        --json-schema '{"type":"object","properties":{"done":{"type":"boolean"}},"required":["done"]}' \
-        --output-format json --allowedTools "Read,Grep,Glob" --max-turns 8)
-  [ "$(printf '%s' "$out" | jq -r '.structured_output.done')" = "true" ]   # ← der logische Ausdruck
+  claude -p "Behebe den Produktivcode, BIS ./gradlew test --tests '*PriceCalculatorTest*' grün ist.
+             Führe die Tests nach jeder Änderung aus; stopp erst bei grün. Tests sind der Vertrag." \
+    --allowedTools "Read,Grep,Glob,Edit,Bash(./gradlew *)" --permission-mode acceptEdits --max-turns 40
   ```
 
-**Guardrails (bewusst):** `MAX_ROUNDS` + `--max-budget-usd` verhindern Endlosläufe/Kosten; der Worker darf nur
-`Read/Grep/Glob/Edit` (kein Bash) — er kann die Tests nicht selbst „grün machen" (Least Privilege, D7). **Nie**
+**Warum das reicht (statt Shell-Loop):** die Bedingung ist an **echte Checks** gebunden (Board leer + Tests
+grün), die der Agent **jede Runde selbst ausführt** — nicht an sein „Gefühl". Guardrails: Tests
+schreibgeschützt (Hook, D5), `--max-turns`/`--max-budget-usd` als Deckel, **nie**
 `--dangerously-skip-permissions` außerhalb einer Sandbox (D9).
-
-**Mit Skills statt Plain-Prompt:** in `-p` funktionieren Skills, z. B. `claude -p "/super-build …"`. Soll der
-Agent selbst Gradle laufen lassen, die Bash-Regel ergänzen (`--allowedTools "…,Bash(./gradlew *)"`) und aus
-`backend/` starten (die `.claude/skills/` werden über die Projektwurzel geladen).
 
 ## Weiterführend
 
