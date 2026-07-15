@@ -1,0 +1,39 @@
+# Optionaler FALLBACK-Dienst: Claude Code in einem Container.
+# Nur nötig, wenn Claude Code NICHT auf dem Host installiert ist. Wer Claude Code auf dem Rechner
+# hat, braucht diese Datei nicht — dann reicht `docker compose up` (nur backend + frontend).
+#
+# Starten (zusätzlich zur Basis-Compose):
+#   docker compose -f docker-compose.yml -f docker-compose.agent.yml up -d
+#   docker compose -f docker-compose.yml -f docker-compose.agent.yml exec agent bash
+#   # im Container:  claude
+#
+# Voraussetzung: eine .env im Projektwurzelverzeichnis mit ANTHROPIC_API_KEY (siehe .env.example).
+
+services:
+  agent:
+    build:
+      context: .
+      dockerfile: .docker/agent/Dockerfile
+    working_dir: /workspace
+    # Ganzes Repo mounten (der Agent editiert denselben Quellcode wie backend/frontend),
+    # plus den Docker-Socket des Hosts, damit `docker compose exec/restart` die anderen
+    # Container erreicht. Claude-Config in einem Volume, damit Sessions Neustarts überleben.
+    volumes:
+      - .:/workspace
+      - /var/run/docker.sock:/var/run/docker.sock
+      - claude-config:/root/.claude
+    environment:
+      # Dein Anthropic-API-Key kommt aus der .env (NICHT eingecheckt).
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:?ANTHROPIC_API_KEY fehlt — trage ihn in die .env ein (siehe .env.example)}
+      # Damit `docker compose exec backend …` aus dem Agent-Container dieselbe Compose-Instanz
+      # trifft, die auf dem Host läuft: gleicher Projektname + gleiche Compose-Dateien.
+      COMPOSE_PROJECT_NAME: ${COMPOSE_PROJECT_NAME:-marketbasket}
+      COMPOSE_FILE: docker-compose.yml:docker-compose.agent.yml
+    # Am selben Netz wie backend/frontend -> erreichbar als http://backend:8081 / http://frontend:5173.
+    depends_on:
+      - backend
+      - frontend
+    command: ["sleep", "infinity"]
+
+volumes:
+  claude-config:
