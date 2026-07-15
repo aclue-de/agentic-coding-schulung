@@ -183,6 +183,42 @@ nicht das nachträgliche Installieren von Java:
 docker compose exec backend ./gradlew test
 ```
 
+---
+
+## Fallback: Claude Code im Container
+
+Für Rechner, auf denen **Claude Code nicht auf dem Host** installiert werden kann. Dann läuft der Agent
+in einem eigenen Container mit — er editiert denselben Quellcode und steuert `backend`/`frontend` über
+denselben Docker-Socket (`docker compose exec …`) und das Compose-Netz (`http://backend:8081`).
+
+> **Nur nötig, wenn kein Claude Code auf dem Host liegt.** Wer es hat, ignoriert diesen Abschnitt.
+
+**Einrichten:**
+
+```bash
+cp .env.example .env
+# .env öffnen und ANTHROPIC_API_KEY eintragen (dein Anthropic-API-Key)
+```
+
+Der Key steht **nur** in der `.env` — die ist in `.gitignore` und landet nie im Repo.
+
+**Starten & einsteigen:**
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.agent.yml up -d --build
+docker compose -f docker-compose.yml -f docker-compose.agent.yml exec agent bash
+# im Container:
+claude
+```
+
+Im Agent-Container gelten **dieselben Befehle** wie in [`AGENTS.md`](AGENTS.md) — `docker compose exec
+backend ./gradlew test`, `docker compose restart backend`, `curl http://backend:8081/api/products`. Die
+Guardrail-Hooks laufen, weil der Container Node enthält.
+
+> **Sicherheitshinweis:** Der Agent-Container bekommt den **Docker-Socket** des Hosts. Das ist nötig,
+> damit er `backend`/`frontend` steuern kann — gibt ihm aber weitreichende Rechte auf dem Host. Nutze den
+> Fallback nur auf deinem eigenen Rechner. Der API-Key umgeht ein evtl. vorhandenes Vertex-Setup.
+
 ## Backlog
 
 Die vorbereiteten Übungs-Issues findest du im **Issues-Tab dieses GitHub-Repos** — jedes Ticket
